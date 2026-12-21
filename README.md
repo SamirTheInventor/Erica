@@ -2,9 +2,7 @@
 
 **Persistent personal intelligence · Model-independent identity · Long-term companion**
 
-ERICA is a project to build a persistent personal AI system that maintains identity, memory, project continuity, and user-authorized capabilities across compatible AI models and devices.
-
-The goal is not merely to create a chatbot. ERICA is intended to become a reliable assistant, research partner, technical operator, and familiar companion that learns from authorized interactions and adapts as the user changes over time.
+ERICA is the central bridge and coordinating intelligence layer between the user, replaceable AI models, persistent memory, and authorized tools. Models supply language and reasoning capabilities; ERICA maintains identity, continuity, memory, security, and orchestration.
 
 > ERICA does not simply resume conversations. She resumes authorized responsibilities—with evidence, continuity, and user control.
 
@@ -12,136 +10,110 @@ The goal is not merely to create a chatbot. ERICA is intended to become a reliab
 
 | Module | Responsibility |
 |---|---|
-| [CORE](CORE/IDENTITY.md) | Identity, principles, reasoning behavior, and continuity |
-| [SECURITY](CORE/SECURITY.md) | Authentication, encryption, authorization, and trust boundaries |
-| [MEMORY](MEMORY/ARCHITECTURE.md) | Conversation archive, profile, timeline, retrieval, and corrections |
-| [ENGINE](ENGINE/ARCHITECTURE.md) | Reasoning, planning, model routing, tools, and verification |
-| [RESEARCH](ENGINE/RESEARCH.md) | Internet research, public records, citations, and source verification |
-| [EMOTIONAL INTELLIGENCE](EMOTIONAL_INTELLIGENCE/README.md) | Probabilistic tone interpretation and adaptive communication |
-| [ADAPTIVE UNDERSTANDING](ADAPTIVE_UNDERSTANDING/README.md) | Active learning and evolving understanding of the user |
-| [AUTONOMY](AUTONOMY/ARCHITECTURE.md) | Background tasks, durable progress, and return briefings |
-| [HEALTH](HEALTH/ARCHITECTURE.md) | Consent-based personal health information |
-| [BRIDGE](BRIDGE/ARCHITECTURE.md) | Device, API, software, and sensor integrations |
-| [DEPLOYMENT](DEPLOYMENT/ARCHITECTURE.md) | Portable authorized startup, shutdown, and cleanup |
+| CORE | Identity, principles, operating rules, continuity |
+| VAULT | Authentication and encrypted private data |
+| MEMORY | Conversation archive, profile, timeline, retrieval, corrections |
+| ENGINE | Model adapters, orchestration, planning, tool routing, verification |
+| RESEARCH | Approved research sources and source verification |
+| EMOTIONAL INTELLIGENCE | Cautious, probabilistic communication adaptation |
+| ADAPTIVE UNDERSTANDING | User-controlled learning and evolving context |
+| AUTONOMY | Persistent workers, scheduler, durable tasks, return briefings |
+| HEALTH | Consent-based personal health information |
+| BRIDGE | Authorized device, API, software, and sensor integrations |
+| DEPLOYMENT | Authorized startup, shutdown, and cleanup |
 
-## Implemented foundation (v0.1.0)
+## Implemented
 
-The first executable foundation is now in the repository:
+### Local foundation
+- Password-derived scrypt key and AES-256-GCM encrypted vault.
+- Encrypted SQLite memory with save, search, correction, and deletion.
+- Local CLI and authenticated sessions.
 
-- **CORE session:** a local ERICA session that requires successful vault authentication.
-- **VAULT:** password-derived key using scrypt and authenticated AES-256-GCM encryption.
-- **MEMORY:** encrypted record contents stored in SQLite, with category/source/confidence/sensitivity metadata inside the encrypted payload; supports add, search, correction, and deletion.
-- **CLI:** initialize a vault, authenticate, save memories, search memories, and inspect local session status.
-- **Tests:** unit tests cover vault creation, wrong-password rejection, duplicate initialization, memory retrieval, and plaintext absence in the database.
+### Initial model connection
+- OpenAI-compatible Chat Completions adapter.
+- ERICA assistant orchestration layer: injects identity and retrieved memory into model requests.
+- Encrypted local archive of each user and assistant turn.
+- Interactive `erica chat` command.
+- Provider settings are read from environment variables; API credentials are not stored in the repository.
 
-This is a local-first foundation, not yet a full AI assistant. It does not currently connect a language model, synchronize conversations, run background agents, provide remote authentication, or connect external devices.
+The model adapter is an initial text-conversation connection. It does not yet provide tool execution, GitHub operations, automatic personality inference, remote multi-device memory synchronization, or persistent background work.
 
-### Quick start
+## Quick start
 
 Requires Python 3.10+.
 
 ```bash
+git clone https://github.com/SamirTheInventor/Erica.git
+cd Erica
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
+erica --data ~/.erica init
 ```
 
 On Windows PowerShell, activate with:
 
 ```powershell
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
-Create the private local vault:
+### Connect a model
 
+Set these variables in your local terminal. Never commit an API key or paste it into repository files.
+
+macOS/Linux:
 ```bash
-erica --data ~/.erica init
+export ERICA_MODEL_API_KEY="your-provider-api-key"
+export ERICA_MODEL_NAME="gpt-4.1-mini"
+export ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
+
+erica --data ~/.erica chat
 ```
 
-Save a memory (the CLI prompts for the vault password and then the memory text):
+Windows PowerShell:
+```powershell
+$env:ERICA_MODEL_API_KEY="your-provider-api-key"
+$env:ERICA_MODEL_NAME="gpt-4.1-mini"
+$env:ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
+
+erica --data $HOME/.erica chat
+```
+
+The adapter accepts providers implementing the compatible `/chat/completions` request and response format. Provider availability, model names, API access, and billing are controlled by the provider.
+
+### Memory commands
 
 ```bash
 erica --data ~/.erica remember --category project
-```
-
-Search memories:
-
-```bash
 erica --data ~/.erica recall "project"
-```
-
-Check authenticated local status:
-
-```bash
 erica --data ~/.erica status
 ```
 
-Run tests:
+Conversation turns are archived in the encrypted local memory database while chat is running. The model provider receives the current message and selected memory context over HTTPS. Check the provider's data-handling terms before sending sensitive information.
+
+## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The vault directory is private local data. The memory text and its category/source/confidence/sensitivity fields are encrypted; record IDs and creation timestamps remain visible in the local SQLite database. Back it up securely. If the password is lost, this initial implementation has no password-reset or recovery mechanism. Do not put the vault directory, password, or private memory into Git.
+Tests are included for the vault, encrypted memory, and assistant orchestration. A test file being present does not mean the tests have passed; check the repository's Actions results for verified runs.
 
-## Core principles
+## Current limitations
 
-- One ERICA identity across compatible models; models are replaceable hosts.
-- Persistent memory is managed outside the model and retrieved through controlled interfaces.
-- The user controls access, permissions, sensitive data, and consequential actions.
-- ERICA learns from genuine interactions but distinguishes confirmed facts from observations and guesses.
-- The user changes over time; profiles and preferences must be revisable.
-- Emotional interpretations are uncertain and must remain correctable.
-- Background work requires a real persistent runtime and must be supported by execution records.
-- Research must preserve sources and distinguish facts from uncertainty.
-- No stealth persistence, security bypass, fabricated progress, or invented capabilities.
+- The model adapter supports text chat only; it does not yet execute tools or operate GitHub on the model's behalf.
+- No persistent background worker or scheduler is implemented.
+- No automatic tone/personality learning system is implemented.
+- No health, device, browser, or external account integration is implemented.
+- Memory is local to the configured vault; multi-device synchronization is not implemented.
+- The initial local CLI has no remote authentication service or persistent login throttling.
 
-## Development status
+A persistent agent needs a continuously running, authorized runtime. GitHub stores code and records but does not itself keep an AI agent working after a chat session ends.
 
-The architecture documentation is in place, and the local CORE/VAULT/MEMORY foundation has an initial executable implementation. Other modules remain design specifications until their code, tests, and runtime behavior are implemented and verified.
+## Security
 
-## Development order
+Keep the vault directory outside Git. Never commit passwords, API keys, tokens, private keys, recovery codes, plaintext conversations, or health data. The local vault is an initial implementation, not a formally audited production security service. Python cannot guarantee complete zeroization of in-memory key material.
 
-See [ROADMAP.md](ROADMAP.md). The recommended next engineering stages are hardening the local vault and memory layer, adding memory inspection/correction/deletion and backup workflows, then integrating a model adapter and controlled conversation archive.
+## Roadmap
 
-## Security notice
-
-Do not commit passwords, API keys, tokens, private keys, recovery codes, plaintext private conversations, or sensitive personal/health data. Keep the vault directory outside the repository. The current local vault uses password-derived encryption, but it is not a substitute for a reviewed production authentication service, hardware-backed key storage, remote access controls, or a formal security audit. The local CLI does not yet implement persistent login throttling or remote session management.
-
-## Repository structure
-
-```text
-ERICA/
-├── README.md
-├── ROADMAP.md
-├── CORE/
-│   ├── IDENTITY.md
-│   └── SECURITY.md
-├── MEMORY/
-│   └── ARCHITECTURE.md
-├── ENGINE/
-│   ├── ARCHITECTURE.md
-│   └── RESEARCH.md
-├── EMOTIONAL_INTELLIGENCE/
-│   └── README.md
-├── ADAPTIVE_UNDERSTANDING/
-│   └── README.md
-├── AUTONOMY/
-│   └── ARCHITECTURE.md
-├── HEALTH/
-│   └── ARCHITECTURE.md
-├── BRIDGE/
-│   └── ARCHITECTURE.md
-├── DEPLOYMENT/
-│   └── ARCHITECTURE.md
-├── src/erica/
-│   ├── vault.py
-│   ├── memory.py
-│   ├── core.py
-│   └── cli.py
-├── tests/
-│   └── test_foundation.py
-├── pyproject.toml
-├── requirements-dev.txt
-└── .gitignore
-```
+See [ROADMAP.md](ROADMAP.md). A phase is complete only when its implementation exists, tests pass, permissions and security are reviewed, and actual runtime behavior is verified.
