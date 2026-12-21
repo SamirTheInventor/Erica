@@ -12,10 +12,13 @@ dependencies = ["cryptography>=42.0"]
 
 [project.optional-dependencies]
 server = ["fastapi>=0.110", "uvicorn>=0.27", "httpx>=0.27"]
+client = ["mcp>=1.0", "httpx>=0.27", "keyring>=25.0"]
 
 [project.scripts]
 erica = "erica.cli:main"
 erica-server = "erica.server:main"
+erica-pair = "erica.pairing:main"
+erica-mcp = "erica.mcp_client:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
