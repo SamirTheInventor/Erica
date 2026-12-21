@@ -41,7 +41,7 @@ The branch includes automated tests for authentication, project isolation, one-t
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/SamirTheInventor/Erica.git
+git clone --branch feature/scoped-ai-handoff https://github.com/SamirTheInventor/Erica.git
 cd Erica
 python -m venv .venv
 source .venv/bin/activate
