@@ -1,42 +1,31 @@
 # ERICA Development Roadmap
 
-This roadmap describes intended work, not a claim that the phases are already implemented.
+ERICA is the bridge and coordinating intelligence layer. AI models provide replaceable reasoning and language capabilities; ERICA manages identity, memory, model selection, tools, permissions, continuity, and task state.
 
-## Phase 1 — Core foundation
-- Define identity, policies, module interfaces, and acceptance criteria.
-- Establish repository conventions and documentation.
+## Phase 1 — Local identity, security, and memory
+Implemented initial version: authenticated local vault, encrypted SQLite memory, and CLI. Further security hardening and recovery design remain.
 
-## Phase 2 — Security and vault
-- Design authentication service and rate limiting.
-- Implement secure key management and authenticated encryption.
-- Define private/public data boundaries and recovery procedures.
+## Phase 2 — Model connection and conversation continuity
+Initial implementation: OpenAI-compatible text adapter, ERICA orchestration, memory context injection, and encrypted local conversation archive. Remaining: provider testing, multi-turn session quality, model routing, and resilient error handling.
 
-## Phase 3 — Persistent memory
-- Implement structured memory records, archive, indexing, retrieval, correction, and deletion.
-- Add provenance and versioned timeline support.
+## Phase 3 — Bridge and tool orchestration
+Build permissioned adapters for GitHub, files, browser/search, and supported integrations. Require explicit authorization for consequential actions. Record tool calls and verified outcomes.
 
-## Phase 4 — Intelligence engine
-- Implement provider-neutral model interface and adapters.
-- Add planning, tool orchestration, verification, and audit logging.
+## Phase 4 — Adaptive understanding and emotional intelligence
+Learn communication preferences and user-approved context from interactions. Keep observations probabilistic, correctable, and under user control. Do not make sensitive inferences automatically.
 
-## Phase 5 — Adaptive personal understanding
-- Implement user-controlled preference learning, evolving goals, timeline, and self-correction.
+## Phase 5 — Persistent autonomy
+Build a durable task queue, scheduler, background worker, checkpoints, retry limits, artifact tracking, and truthful return briefings. Requires an always-on local or cloud runtime and explicitly configured credentials.
 
-## Phase 6 — Emotional intelligence
-- Add cautious tone interpretation, confidence, contextual adaptation, and user correction controls.
+## Phase 6 — Research
+Integrate approved search and public-record sources with source provenance and citations.
 
-## Phase 7 — Research
-- Integrate approved web search and public-record sources with citations and privacy boundaries.
+## Phase 7 — Health and device integrations
+Add only supported integrations after explicit consent, least-privilege permissions, encrypted storage, audit, and revocation controls.
 
-## Phase 8 — Autonomy
-- Add persistent workers, scheduler, durable tasks, artifact storage, monitoring, and truthful return briefings.
-
-## Phase 9 — Health
-- Integrate supported health sources with explicit consent, provenance, and strong privacy controls.
-
-## Phase 10 — Deployment and device bridge
-- Build portable installers, compatible device adapters, permission handling, and safe cleanup.
+## Phase 8 — Deployment and cross-device continuity
+Build authorized installers, device adapters, secure synchronization, session management, and cleanup.
 
 ## Definition of done
 
-A phase is complete only when implementation exists, tests pass, security and permission requirements are reviewed, and documentation reflects verified behavior. A written design is not an implemented feature.
+A phase is complete only when implementation exists, tests pass in a real run, security and permission requirements are reviewed, and documentation reflects verified behavior. A design document or successful commit is not proof of runtime functionality.
