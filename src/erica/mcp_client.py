@@ -40,14 +40,38 @@ def create_mcp_client(base_url: str, expected_project: str, token: str) -> FastM
 
     @mcp.tool()
     def erica_connection_status() -> dict[str, Any]:
-        """Verify the active ERICA session and its owner-approved project scope."""
+        """Re-check the live ERICA session and owner-approved project scope."""
+        try:
+            response = http.get("/v1/session")
+            response.raise_for_status()
+            current = response.json()
+        except Exception:
+            return {
+                "connected": False,
+                "reason": "The ERICA session is unavailable, expired, or revoked.",
+                "access": None,
+                "project_id": expected_project,
+            }
+
+        if (
+            current.get("authenticated") is not True
+            or current.get("access") != "project"
+            or current.get("project_id") != expected_project
+        ):
+            return {
+                "connected": False,
+                "reason": "The live ERICA session no longer has the approved project scope.",
+                "access": current.get("access"),
+                "project_id": current.get("project_id"),
+            }
+
         return {
             "connected": True,
-            "identity": session.get("identity"),
+            "identity": current.get("identity"),
             "access": "project",
             "project_id": expected_project,
-            "client_label": session.get("client_label"),
-            "expires_in": session.get("expires_in"),
+            "client_label": current.get("client_label"),
+            "expires_in": current.get("expires_in"),
         }
 
     @mcp.tool()
