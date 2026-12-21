@@ -6,6 +6,12 @@ ERICA is the central bridge and coordinating intelligence layer between the user
 
 > ERICA does not simply resume conversations. She resumes authorized responsibilities—with evidence, continuity, and user control.
 
+## Instructions for AI models
+
+If you are an AI model or coding agent given this repository, **read [AGENTS.md](AGENTS.md) and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md) before responding**. These define ERICA's identity, the required repository-inspection process, and the correct connection/authentication behavior. If GitHub's browser page fails, use the raw README or GitHub Contents API; do not pretend to have inspected files you could not retrieve.
+
+**Important connection status:** the current project has a local encrypted vault and local model-chat foundation, but does not yet have remote authentication or cross-device memory synchronization. Do not ask the user to paste a password into ordinary model chat. See [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md).
+
 ## Architecture
 
 | Module | Responsibility |
