@@ -1,31 +1,35 @@
 # ERICA Development Roadmap
 
-ERICA is the bridge and coordinating intelligence layer. AI models provide replaceable reasoning and language capabilities; ERICA manages identity, memory, model selection, tools, permissions, continuity, and task state.
+ERICA's primary foundation is its persistent knowledge framework in GitHub: identity, instructions, decision protocols, preferences, approved memory, and project information. The host AI model remains the reasoning engine and consults these records when relevant.
 
-## Phase 1 — Local identity, security, and memory
-Implemented initial version: authenticated local vault, encrypted SQLite memory, and CLI. Further security hardening and recovery design remain.
+## Phase 1 — Authoritative knowledge framework
 
-## Phase 2 — Model connection and conversation continuity
-Initial implementation: OpenAI-compatible text adapter, ERICA orchestration, memory context injection, and encrypted local conversation archive. Remaining: provider testing, multi-turn session quality, model routing, and resilient error handling.
+- Organize global identity and operating rules.
+- Maintain clear security and privacy protocols.
+- Keep durable preferences and approved memories in the appropriate files.
+- Keep each project's decisions, requirements, and current status in its own documentation.
+- Establish a reliable read, targeted-update, commit, and verification workflow.
+- Ensure future model sessions can identify and retrieve the repository.
 
-## Phase 3 — Bridge and tool orchestration
-Build permissioned adapters for GitHub, files, browser/search, and supported integrations. Require explicit authorization for consequential actions. Record tool calls and verified outcomes.
+## Phase 2 — Consistent model use
 
-## Phase 4 — Adaptive understanding and emotional intelligence
-Learn communication preferences and user-approved context from interactions. Keep observations probabilistic, correctable, and under user control. Do not make sensitive inferences automatically.
+- Models read the current relevant ERICA files before work that depends on them.
+- Models distinguish confirmed facts, preferences, interpretations, and unknowns.
+- User corrections supersede older assumptions where appropriate.
+- Models update the right files only when asked and verify the result.
+- Avoid requiring a second model or custom service for ordinary repository access.
 
-## Phase 5 — Persistent autonomy
-Build a durable task queue, scheduler, background worker, checkpoints, retry limits, artifact tracking, and truthful return briefings. Requires an always-on local or cloud runtime and explicitly configured credentials.
+## Optional future capabilities
 
-## Phase 6 — Research
-Integrate approved search and public-record sources with source provenance and citations.
+These are separate from the basic GitHub-based framework and are not prerequisites for it:
 
-## Phase 7 — Health and device integrations
-Add only supported integrations after explicit consent, least-privilege permissions, encrypted storage, audit, and revocation controls.
-
-## Phase 8 — Deployment and cross-device continuity
-Build authorized installers, device adapters, secure synchronization, session management, and cleanup.
+- **Local encrypted vault:** retain private information that should not be placed in a public repository.
+- **Remote authentication and synchronization:** only if private cross-device data access is required.
+- **Tool integrations:** only where direct supported tools cannot perform the required operation.
+- **Automatic conversation capture:** only if explicitly requested and supported by the host platform.
+- **Persistent background work:** deferred until separately requested.
+- **Health and device integrations:** only with explicit consent and appropriate access controls.
 
 ## Definition of done
 
-A phase is complete only when implementation exists, tests pass in a real run, security and permission requirements are reviewed, and documentation reflects verified behavior. A design document or successful commit is not proof of runtime functionality.
+A repository instruction or memory update is complete only after the file is changed and reread successfully. A software capability is complete only when implementation exists, tests pass in a real run, security and permission requirements are reviewed, and actual runtime behavior is verified. Documentation alone is not proof of runtime functionality.
