@@ -38,18 +38,20 @@ Never ask the user to paste a vault password, API key, or bearer token into ordi
 - Encrypted local archive of user and assistant turns.
 - Interactive `erica chat` command.
 
-## Remote session service — development branch
+## Remote handoff — prototype branch
 
-The `feature/remote-session-service` branch adds an initial FastAPI service and dedicated browser login page:
+The `feature/scoped-ai-handoff` branch adds a prototype remote-session flow:
 
-- Vault-password authentication through the ERICA page/API, not model chat.
-- Short-lived random bearer sessions; only token hashes are stored in the session index.
-- Authenticated memory read/search and write endpoints.
-- Logout revokes the token and closes that session's vault handle.
-- Expired sessions are periodically closed; process shutdown closes active sessions.
-- Remote plaintext HTTP is rejected; the default server binds to loopback.
+- Dedicated browser login against the local encrypted vault.
+- One-use pairing code for one named client and one exact project ID.
+- Short-lived bearer token issued after code exchange.
+- Server-enforced project scope on memory reads and writes.
+- Owner view of connected clients and individual revocation.
+- Owner lock revokes all paired clients and pending codes.
 
-This is **not yet a production deployment**. Sessions and login throttling are process-local; restart invalidates sessions and resets the throttle. Run one worker only. Remote access requires a correctly configured trusted HTTPS reverse proxy. The service has not been deployed or independently security-audited. See [REMOTE_AUTH.md](REMOTE_AUTH.md).
+The branch includes automated tests for authentication, project isolation, one-time code use, revocation, and HTTP restrictions. Check the exact GitHub Actions run for the branch before treating the tests as passed.
+
+**This is not yet a production deployment.** Sessions and pairing grants are process-local; restart revokes them. Run one worker only. Remote access requires a trusted HTTPS reverse proxy. The service has not been deployed, security-audited, or tested with a live external AI client. See [REMOTE_AUTH.md](REMOTE_AUTH.md).
 
 ## Quick start: local foundation
 
@@ -70,7 +72,7 @@ On Windows PowerShell, activate with:
 .venv\Scripts\Activate.ps1
 ```
 
-### Connect a model
+### Connect a model locally
 
 Set these variables in your local terminal. Never commit an API key or paste it into repository files.
 
@@ -120,11 +122,13 @@ python -m pip install -e ".[server]"
 python -m unittest discover -s tests -v
 ```
 
-Tests cover the vault, encrypted memory, assistant orchestration, and remote-session behavior. A test file being present does not mean tests have passed; check the repository's Actions results for verified runs.
+A test file being present does not mean tests have passed; check the repository's Actions results for verified runs.
 
 ## Still not implemented
 
-- Multi-device memory synchronization or remote private-memory replication.
+- Production hosting, trusted DNS/TLS setup, and live remote deployment.
+- A platform-specific MCP/connector integration for arbitrary AI chat products.
+- Durable multi-device synchronization and durable grant storage.
 - Model-controlled GitHub/device tool execution.
 - Persistent background workers, task scheduling, and return briefings.
 - Automatic tone/personality learning.
