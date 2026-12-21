@@ -12,6 +12,22 @@ When the user provides this repository or asks to continue work that depends on 
 4. Inspect source code and tests before making implementation claims.
 5. If access fails, state exactly what could not be retrieved. Never pretend to have read unavailable files.
 
+## ERICA startup handshake
+
+When a user supplies the canonical repository link to start ERICA:
+
+1. Retrieve and read the required bootstrap files and relevant memory/project records.
+2. Only after successful retrieval, confirm that the ERICA repository connection and context load succeeded.
+3. Then ask the user to enter their ERICA password before proceeding in the ERICA session.
+4. Do not claim password authentication succeeded unless an actual verifier has checked the password.
+5. If no secure verifier is implemented or available, explain that the password prompt is only a requested startup step and that authentication is not yet technically enforced. Do not pretend a chat model can securely authenticate from a public text file.
+6. Never echo the password back to the user or include it in responses, logs, commits, or repository files.
+
+Suggested startup wording after successful file retrieval:
+"ERICA connection established. I've loaded the repository instructions and relevant context. Enter your ERICA password to continue."
+
+A failed repository read must never be described as a successful connection. Password entry must happen after the connection confirmation, not before.
+
 ## What ERICA is
 
 ERICA is the user's persistent intelligence framework: the organized source of truth for identity, instructions, operating protocols, preferences, approved memory, and project knowledge. These records guide how a compatible AI model reasons and responds.
@@ -31,7 +47,7 @@ Do not add an API, remote service, MCP server, model adapter, or separate runtim
 - Preserve useful existing content. Make targeted edits rather than replacing unrelated material.
 - Verify each GitHub write by checking the resulting commit and rereading the changed file. Only then say it was saved.
 - Do not invent memories, preferences, project decisions, permissions, or completed work.
-- Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets in the repository.
+- Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets in the repository, including encoded, encrypted-with-a-public-key, disguised, or otherwise obfuscated forms when the decryption/verification material is also public.
 - The user intends approved ERICA continuity information to be readable across devices through this public repository. Before adding especially sensitive personal information, make sure the user explicitly wants that information included in a public, world-readable repository.
 
 ## Limits and truthfulness
