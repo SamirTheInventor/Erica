@@ -1,0 +1,23 @@
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #080d18; color: #e9f2ff; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #132744, #080d18 55%); }
+main { width: min(100%, 620px); }
+header { text-align: center; margin: 16px 0 28px; }
+header h1 { margin: 4px 0; letter-spacing: .22em; font-size: 2.3rem; color: #8ddcff; }
+header p { color: #9fb1c9; }
+.eyebrow { color: #69c9f0; font-size: .72rem; letter-spacing: .18em; font-weight: 700; }
+.panel { background: #101a2a; border: 1px solid #263a55; border-radius: 18px; padding: 24px; box-shadow: 0 18px 55px #0006; }
+h2, h3 { margin-top: 0; }
+label { display: block; margin: 18px 0 8px; color: #bdcce0; font-size: .9rem; }
+input, textarea { width: 100%; border: 1px solid #344b68; border-radius: 9px; padding: 12px; background: #091321; color: #fff; font: inherit; }
+textarea { min-height: 100px; resize: vertical; }
+button { margin-top: 18px; border: 0; border-radius: 9px; padding: 12px 18px; background: #39b9e9; color: #06111d; font-weight: 700; cursor: pointer; }
+button.secondary { margin: 0; background: #24364d; color: #e9f2ff; }
+.session-heading, .memory-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+ul { padding: 0; list-style: none; }
+li { padding: 13px 0; border-top: 1px solid #263a55; overflow-wrap: anywhere; }
+li p { margin: 0 0 6px; white-space: pre-wrap; }
+small, footer, #message { color: #9fb1c9; }
+#message { min-height: 1.5em; text-align: center; }
+footer { text-align: center; font-size: .78rem; margin: 22px auto; max-width: 440px; }
+[hidden] { display: none !important; }
