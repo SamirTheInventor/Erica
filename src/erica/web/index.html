@@ -20,20 +20,43 @@
       </form>
     </section>
     <section id="session-panel" class="panel" hidden>
-      <div class="session-heading"><div><p class="eyebrow">SESSION VERIFIED</p><h2>Welcome back.</h2></div><button id="logout" class="secondary">Lock</button></div>
+      <div class="session-heading"><div><p class="eyebrow">OWNER SESSION VERIFIED</p><h2>Welcome back.</h2></div><button id="logout" class="secondary">Lock all</button></div>
       <p id="session-status"></p>
+      <section>
+        <h3>Pair an AI or device</h3>
+        <p>Create a one-use code for one project. The code expires quickly and does not reveal your vault password.</p>
+        <form id="pairing-form">
+          <label for="project-id">Exact project ID</label>
+          <input id="project-id" maxlength="100" placeholder="atlas" required>
+          <label for="client-label">Client label</label>
+          <input id="client-label" maxlength="80" placeholder="Laptop AI session" required>
+          <button type="submit">Create one-time pairing code</button>
+        </form>
+        <div id="pairing-result" hidden>
+          <p class="eyebrow">ONE-TIME CLIENT CODE</p>
+          <code id="pairing-code"></code>
+          <p id="pairing-expiry"></p>
+        </div>
+      </section>
+      <section>
+        <div class="memory-heading"><h3>Connected clients</h3><button id="refresh" class="secondary">Refresh</button></div>
+        <ul id="clients"></ul>
+      </section>
       <form id="memory-form">
-        <label for="memory">Save a memory</label>
+        <h3>Save a memory</h3>
+        <label for="memory">Content</label>
         <textarea id="memory" maxlength="20000" required></textarea>
         <label for="category">Category</label>
         <input id="category" value="general" maxlength="80" required>
+        <label for="memory-project">Project ID (optional)</label>
+        <input id="memory-project" maxlength="100">
         <button type="submit">Save memory</button>
       </form>
-      <div class="memory-heading"><h3>Recent memories</h3><button id="refresh" class="secondary">Refresh</button></div>
+      <div class="memory-heading"><h3>Recent memories</h3></div>
       <ul id="memories"></ul>
     </section>
     <p id="message" role="status" aria-live="polite"></p>
-    <footer>Private memory stays encrypted at rest. Lock the session when finished.</footer>
+    <footer>Project-scoped clients cannot read other project records. Lock all revokes paired clients.</footer>
   </main>
 </body>
 </html>
