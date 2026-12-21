@@ -30,7 +30,7 @@ The first executable foundation is now in the repository:
 
 - **CORE session:** a local ERICA session that requires successful vault authentication.
 - **VAULT:** password-derived key using scrypt and authenticated AES-256-GCM encryption.
-- **MEMORY:** encrypted record contents stored in SQLite, with category/source/confidence/sensitivity metadata inside the encrypted payload.
+- **MEMORY:** encrypted record contents stored in SQLite, with category/source/confidence/sensitivity metadata inside the encrypted payload; supports add, search, correction, and deletion.
 - **CLI:** initialize a vault, authenticate, save memories, search memories, and inspect local session status.
 - **Tests:** unit tests cover vault creation, wrong-password rejection, duplicate initialization, memory retrieval, and plaintext absence in the database.
 
@@ -82,7 +82,7 @@ Run tests:
 python -m unittest discover -s tests -v
 ```
 
-The vault directory is private local data. Back it up securely. If the password is lost, this initial implementation has no password-reset or recovery mechanism. Do not put the vault directory, password, or private memory into Git.
+The vault directory is private local data. The memory text and its category/source/confidence/sensitivity fields are encrypted; record IDs and creation timestamps remain visible in the local SQLite database. Back it up securely. If the password is lost, this initial implementation has no password-reset or recovery mechanism. Do not put the vault directory, password, or private memory into Git.
 
 ## Core principles
 
