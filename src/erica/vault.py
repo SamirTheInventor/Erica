@@ -20,6 +20,7 @@ _FORMAT_VERSION = 1
 _DEFAULT_SCRYPT_N = 2**15
 _SCRYPT_R = 8
 _SCRYPT_P = 1
+_SCRYPT_MAXMEM = 128 * 1024 * 1024
 _KEY_LENGTH = 32
 _AAD = b"ERICA-VAULT-CHECK-v1"
 
@@ -48,6 +49,19 @@ def _unb64(value: str) -> bytes:
     return base64.b64decode(value.encode("ascii"), validate=True)
 
 
+def _derive_key(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
+    """Derive a key with explicit resource limits for consistent runtime behavior."""
+    return hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=n,
+        r=r,
+        p=p,
+        maxmem=_SCRYPT_MAXMEM,
+        dklen=_KEY_LENGTH,
+    )
+
+
 class Vault:
     """An unlocked AES-256-GCM vault; never serialize or log its key."""
 
@@ -66,10 +80,7 @@ class Vault:
         if metadata_path.exists():
             raise VaultAlreadyExists("A vault already exists at this location.")
         salt = secrets.token_bytes(16)
-        key = hashlib.scrypt(
-            password.encode("utf-8"), salt=salt, n=_DEFAULT_SCRYPT_N,
-            r=_SCRYPT_R, p=_SCRYPT_P, dklen=_KEY_LENGTH,
-        )
+        key = _derive_key(password, salt, _DEFAULT_SCRYPT_N, _SCRYPT_R, _SCRYPT_P)
         nonce = secrets.token_bytes(12)
         check = AESGCM(key).encrypt(nonce, b"ERICA-VAULT-UNLOCKED-v1", _AAD)
         metadata: dict[str, Any] = {
@@ -96,22 +107,25 @@ class Vault:
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
             if metadata["format_version"] != _FORMAT_VERSION or metadata["kdf"] != "scrypt":
                 raise VaultError("Unsupported vault format.")
+            n, r, p = int(metadata["n"]), int(metadata["r"]), int(metadata["p"])
+            # Reject hostile or accidental parameters before doing expensive KDF work.
+            if n < 2**14 or n > 2**16 or n & (n - 1) or not 1 <= r <= 8 or not 1 <= p <= 2:
+                raise VaultError("Vault KDF parameters are outside supported safety limits.")
             salt = _unb64(metadata["salt"])
-            key = hashlib.scrypt(
-                password.encode("utf-8"), salt=salt, n=int(metadata["n"]),
-                r=int(metadata["r"]), p=int(metadata["p"]), dklen=_KEY_LENGTH,
-            )
-            AESGCM(key).decrypt(
-                _unb64(metadata["check_nonce"]),
-                _unb64(metadata["check_ciphertext"]),
-                _AAD,
-            )
+            nonce = _unb64(metadata["check_nonce"])
+            ciphertext = _unb64(metadata["check_ciphertext"])
+            if len(salt) != 16 or len(nonce) != 12 or len(ciphertext) < 16:
+                raise VaultError("Vault metadata is missing or invalid.")
+            key = _derive_key(password, salt, n, r, p)
+            AESGCM(key).decrypt(nonce, ciphertext, _AAD)
         except (FileNotFoundError, KeyError, ValueError, TypeError, json.JSONDecodeError):
             raise VaultError("Vault metadata is missing or invalid.") from None
         except Exception as exc:
             # InvalidTag and malformed encrypted data are deliberately generic.
             if exc.__class__.__name__ == "InvalidTag":
                 raise InvalidPassword("Authentication failed.") from None
+            if isinstance(exc, VaultError):
+                raise
             raise VaultError("Unable to unlock the vault.") from None
         return cls(key)
 
