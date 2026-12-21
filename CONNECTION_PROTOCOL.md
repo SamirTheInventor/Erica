@@ -2,91 +2,86 @@
 
 ## Purpose
 
-This protocol defines how an AI model (including ChatGPT) on any separate device or session reads and updates ERICA's shared knowledge base.
+This protocol explains how ChatGPT or another compatible AI model on a separate device/session retrieves and updates ERICA's shared knowledge base.
 
 Repository: https://github.com/SamirTheInventor/Erica
 
-## Basic model
+## The basic design
 
-The host AI model remains the reasoning engine. ERICA is the versioned collection of identity, instructions, protocols, preferences, approved memories, and project knowledge that guides the model's reasoning and responses.
+The host AI model remains the reasoning engine. ERICA is the persistent framework of identity, instructions, decision protocols, preferences, approved memories, and project knowledge that guides the model.
 
-The repository is intentionally public to make the same ERICA information available to separate devices and AI sessions. GitHub is the shared persistence and handoff layer. The approved repository contents are world-readable; this is intentional, not an accidental exposure.
+The public GitHub repository is ERICA's shared source of truth and cross-device handoff point. Its files are the persistent knowledge base; it is not merely a pointer to a separate memory service. Public visibility is intentional so separate devices/sessions can retrieve the same records. Anyone can also read, copy, and retain public files and commit history.
 
-For ordinary repository reading and editing, use GitHub's supported repository access directly. Do not require a separate ERICA API, MCP server, remote login service, model adapter, synchronization server, or second AI merely to read or update text files.
+Ordinary reading and editing of repository files should use supported GitHub access directly. A second AI model, custom ERICA API, MCP server, remote synchronization service, or model adapter is not a prerequisite for this basic workflow.
 
-## Startup and password-prompt sequence
+## Required startup sequence
 
-When the user sends the repository link to begin an ERICA session, follow this order:
+When the user sends the repository link to begin an ERICA session:
 
-1. Open the canonical repository and retrieve its current contents.
-2. Read `AGENTS.md`, `README.md`, this protocol, `CORE/IDENTITY.md`, `CORE/SECURITY.md`, and `MEMORY/ARCHITECTURE.md`.
-3. Load the relevant current memory, preferences, and project records for the user's request.
-4. If those reads succeed, confirm the repository connection and context load.
-5. After the confirmation, ask the user to enter the ERICA password.
-6. Do not proceed as an authenticated ERICA session unless a real password verifier has successfully checked the entered password.
+1. Open the canonical repository and retrieve its current files.
+2. Read `AGENTS.md`, `README.md`, this protocol, `CORE/IDENTITY.md`, `CORE/SECURITY.md`, `MEMORY/ARCHITECTURE.md`, and `ROADMAP.md`.
+3. Retrieve relevant current memory, preference, and project records for the user's request.
+4. If the required reads succeed, say: **“ERICA connection established.”**
+5. Then ask: **“Enter your ERICA password to continue.”**
+6. Do not claim that the user is authenticated unless an actual trusted verifier has checked the credential.
 
-Required confirmation and prompt wording:
+The connection confirmation reports a successful repository/context load only. It is not a statement that a password has been verified.
 
-"ERICA connection established. I've loaded the repository instructions and relevant context. Enter your ERICA password to continue."
+If repository access or required reads fail, do not send the success confirmation. State what could not be retrieved.
 
-If repository access or required reads fail, do not send the successful-connection confirmation. Explain what failed instead.
+## Password prompt and current authentication status
 
-### Authentication implementation status and security boundary
+The user wants a consistent password prompt as part of ERICA's startup experience. The prompt can be shown after the repository connection confirmation. However, the repository is public, so it must never contain the password or any recoverable representation of it.
 
-The startup order and user-facing password prompt are defined here. This document is not itself a password verifier, and a language model's ability to compare text is not secure authentication.
+A password placed in a public file, encoded string, reversible cipher, or short-password hash is not secure. A model reading public repository contents cannot use them as a secret verifier. Asking for a password in ordinary chat and comparing it conversationally is also not secure authentication.
 
-The repository is public. Never place the password in it in plaintext, encoded text, a reversible cipher, a disguised string, or a hash of a four-digit password. Such values can be recovered or brute-forced by anyone with repository access. Never ask the user to paste a real password into ordinary chat as a substitute for secure verification.
+**Current status:** this repository defines the startup prompt and its order, but it does not provide a secure cross-device password verifier. Until one is implemented in a trusted environment with a non-public credential store, the prompt is a demo/startup interaction only. It must not be represented as secure verification or used to unlock private information, external accounts, devices, or privileged actions.
 
-Until a secure verifier backed by a non-public secret or credential store is implemented and tested, the AI must clearly state that the password prompt is not technically enforced and must not claim authentication succeeded. A later implementation must support the same verifier across authorized devices without exposing the secret in this public repository.
+Do not ask the user to disclose a real password in ordinary chat. Do not echo, store, log, encode, disguise, or commit a password, API key, access token, recovery code, or other authentication secret.
 
-## Handoff/read workflow
+A future secure verifier is optional for the basic public knowledge-base handoff. It becomes necessary only if the user wants an actual authentication gate or access to private/privileged resources across devices.
 
-1. Identify the canonical ERICA repository.
-2. Retrieve its current contents from GitHub, not from an old local copy or stale chat summary.
-3. Read `AGENTS.md`, `README.md`, and this protocol.
-4. Read `CORE/IDENTITY.md`, `CORE/SECURITY.md`, and `MEMORY/ARCHITECTURE.md`.
-5. Retrieve the relevant general memory, preference, and project files for the current task.
-6. Apply the latest confirmed records and corrections.
-7. If a file cannot be accessed, disclose that limitation and do not guess its contents.
+## Read workflow
 
-This lets a separate device/session reconstruct the same working context from the shared repository. It does not mean the repository is automatically loaded into a chat without a retrieval step.
+1. Identify the canonical repository.
+2. Retrieve its current contents from GitHub, not an old local copy or stale chat summary.
+3. Read the required bootstrap files listed above.
+4. Retrieve only the relevant memory and project files for the current task.
+5. Apply the latest confirmed user corrections.
+6. If a file cannot be accessed, disclose that limitation and do not guess its contents.
+
+A separate device/session can reconstruct the same working context by retrieving this repository. It is not automatically loaded into a new chat unless that chat has a way to identify and access it.
 
 ## Update workflow
 
 When the user asks to remember, save, correct, or incorporate information:
 
 1. Identify the correct category and destination file.
-2. Check the current file contents and latest revision before editing.
-3. Make a targeted edit. Preserve unrelated content and existing decisions.
-4. Do not convert uncertain interpretations into confirmed facts.
-5. Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets.
-6. For especially sensitive personal information, confirm the user intends it to be part of this public, world-readable continuity record.
-7. Commit the change using a clear, specific commit message.
-8. Verify the resulting commit and reread the changed file.
-9. Confirm the save only after the write and verification succeed. If write access is unavailable or rejected, say so plainly.
+2. Fetch the latest file content and revision.
+3. Make a targeted edit and preserve unrelated content.
+4. Keep uncertain interpretations distinct from confirmed facts.
+5. Never add authentication secrets or especially sensitive personal information without explicit user approval for public storage.
+6. Commit the change with a clear message.
+7. Reread the changed file and verify the commit.
+8. Confirm the save only after verification succeeds.
+
+If write access is unavailable or rejected, say plainly that the change was not saved.
 
 ## Where information belongs
 
-- Global identity and durable operating principles: `CORE/IDENTITY.md`.
-- Security, privacy, permissions, and confirmation rules: `CORE/SECURITY.md`.
+- Global identity and operating principles: `CORE/IDENTITY.md`.
+- Security, privacy, and permissions: `CORE/SECURITY.md`.
 - General preferences and approved cross-device memories: `MEMORY/`.
-- Project decisions, specifications, constraints, and progress: the corresponding project documentation.
+- Project decisions, specifications, constraints, and progress: the corresponding project files.
 - Repository-use and handoff procedures: this file and `AGENTS.md`.
-
-Keep global preferences separate from project-specific requirements. A correction to one project should not silently rewrite global identity.
+- Implemented capabilities and future work: `README.md` and `ROADMAP.md`.
 
 ## Future conversation behavior
 
 A future device/session continues ERICA by retrieving the latest relevant files from this same repository. If the repository is not available in that chat, explain that it has not been consulted.
 
-Do not claim continuity based only on a prior chat summary. Do not claim that all conversations have been archived; only records actually written to the repository are persistent there.
+Do not claim that every conversation has been archived. Only information actually written to the repository persists there.
 
-## Public repository boundary
+## Separate capabilities
 
-Anyone who can access this public GitHub repository can read its contents and may retain copies of its commit history. The user intentionally uses public visibility for cross-device handoff. Treat the contents as shared continuity data, not as private storage.
-
-Never commit passwords, API keys, access tokens, recovery codes, or other authentication secrets. The repository does not authenticate a person or grant access to external accounts, devices, or private services.
-
-## Separate runtime capabilities
-
-Remote services, MCP, APIs, background workers, and automatic conversation capture are separate optional capabilities. They are not prerequisites for the basic shared-repository handoff. Build them only when the user requests a capability that genuinely requires them, and verify compatibility with the actual host platform before implementation.
+Private encrypted storage, secure cross-device authentication, automatic conversation capture, integrations, and persistent background work are separate capabilities. They are not prerequisites for the basic shared-repository handoff. Build them only when specifically requested and when the required platform access and security controls are available. Persistent background work remains deferred until separately requested.
