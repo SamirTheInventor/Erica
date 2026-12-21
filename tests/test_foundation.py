@@ -1,9 +1,10 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from erica.core import EricaCore
-from erica.vault import InvalidPassword, Vault, VaultAlreadyExists
+from erica.vault import InvalidPassword, Vault, VaultAlreadyExists, VaultError
 
 
 class EricaFoundationTests(unittest.TestCase):
@@ -22,6 +23,15 @@ class EricaFoundationTests(unittest.TestCase):
             Vault.unlock(self.root, "wrong-password")
         reopened = Vault.unlock(self.root, "correct-horse-battery-staple")
         self.assertTrue(reopened.is_unlocked)
+
+    def test_reject_unsafe_scrypt_parameters_before_derivation(self):
+        Vault.create(self.root, "correct-horse-battery-staple").lock()
+        metadata_path = self.root / "vault.json"
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        metadata["n"] = 2**40
+        metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+        with self.assertRaises(VaultError):
+            Vault.unlock(self.root, "correct-horse-battery-staple")
 
     def test_prevent_overwriting_existing_vault(self):
         Vault.create(self.root, "correct-horse-battery-staple").lock()
