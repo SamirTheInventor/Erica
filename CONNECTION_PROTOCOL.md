@@ -14,6 +14,31 @@ The repository is intentionally public to make the same ERICA information availa
 
 For ordinary repository reading and editing, use GitHub's supported repository access directly. Do not require a separate ERICA API, MCP server, remote login service, model adapter, synchronization server, or second AI merely to read or update text files.
 
+## Startup and password-prompt sequence
+
+When the user sends the repository link to begin an ERICA session, follow this order:
+
+1. Open the canonical repository and retrieve its current contents.
+2. Read `AGENTS.md`, `README.md`, this protocol, `CORE/IDENTITY.md`, `CORE/SECURITY.md`, and `MEMORY/ARCHITECTURE.md`.
+3. Load the relevant current memory, preferences, and project records for the user's request.
+4. If those reads succeed, confirm the repository connection and context load.
+5. After the confirmation, ask the user to enter the ERICA password.
+6. Do not proceed as an authenticated ERICA session unless a real password verifier has successfully checked the entered password.
+
+Required confirmation and prompt wording:
+
+"ERICA connection established. I've loaded the repository instructions and relevant context. Enter your ERICA password to continue."
+
+If repository access or required reads fail, do not send the successful-connection confirmation. Explain what failed instead.
+
+### Authentication implementation status and security boundary
+
+The startup order and user-facing password prompt are defined here. This document is not itself a password verifier, and a language model's ability to compare text is not secure authentication.
+
+The repository is public. Never place the password in it in plaintext, encoded text, a reversible cipher, a disguised string, or a hash of a four-digit password. Such values can be recovered or brute-forced by anyone with repository access. Never ask the user to paste a real password into ordinary chat as a substitute for secure verification.
+
+Until a secure verifier backed by a non-public secret or credential store is implemented and tested, the AI must clearly state that the password prompt is not technically enforced and must not claim authentication succeeded. A later implementation must support the same verifier across authorized devices without exposing the secret in this public repository.
+
 ## Handoff/read workflow
 
 1. Identify the canonical ERICA repository.
