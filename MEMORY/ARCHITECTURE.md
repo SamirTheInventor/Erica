@@ -2,46 +2,45 @@
 
 ## Purpose
 
-Provide reliable continuity across conversations, sessions, compatible models, and authorized devices. Memory is more than a transcript archive: it must support retrieval, correction, provenance, timelines, and project state.
+Maintain an organized, durable collection of user-approved context that compatible AI models can retrieve and use across conversations. Memory includes more than conversation transcripts: it includes confirmed preferences, useful background, important changes, corrections, and project state.
+
+## Primary repository-based memory
+
+For the current ERICA foundation, GitHub files are the versioned source of truth for information intended to guide future model conversations.
+
+- **Identity and global rules:** `CORE/IDENTITY.md`.
+- **Security and privacy rules:** `CORE/SECURITY.md`.
+- **General preferences and approved user context:** designated profile or memory documents.
+- **Project memory:** the relevant project's own documentation.
+- **Corrections:** update the authoritative record while preserving important history when useful.
+- **Roadmap and implementation status:** `ROADMAP.md` and relevant project documents.
+
+A model should retrieve the current relevant files when the user asks to continue work or when a response depends on ERICA context. It should not assume that repository content has been loaded if it has not actually retrieved it.
+
+When the user asks to remember, save, or correct information, update the appropriate file through available GitHub access, then reread it to verify the change. If write access is unavailable, disclose that the information has not been saved.
 
 ## Memory layers
 
-- **Conversation archive:** Original conversations with timestamps and session/source metadata.
-- **Profile:** User-confirmed stable preferences and relevant background.
-- **Timeline:** Important events and changes over time.
+- **Profile:** User-confirmed durable preferences and relevant background.
 - **Preferences:** Communication, workflow, accessibility, and interaction preferences.
+- **Timeline:** Important events and changes over time.
 - **Projects:** Goals, requirements, decisions, artifacts, milestones, blockers, and next actions.
-- **Knowledge notes:** Useful facts with source, confidence, date, and expiry/review guidance.
+- **Knowledge notes:** Useful facts with source, confidence, date, and review guidance.
 - **Corrections:** Superseded assumptions and user-confirmed corrections.
-- **Memory index:** Searchable map of records and their relationships.
+- **Conversation archive:** Optional transcript history; not required for the basic repository-based memory framework.
 
-## Memory record metadata
+## Memory quality
 
-Each memory record should track:
-- Unique identifier.
-- Content and category.
-- Created and last-confirmed timestamps.
-- Source (user statement, imported record, measured data, or model inference).
-- Confidence and evidence.
-- Sensitivity classification.
-- Retention/expiry policy.
-- Related project or timeline references.
-- Whether the user has confirmed, corrected, or disputed it.
+Do not treat every statement as permanent truth. Distinguish durable facts from temporary circumstances, speculation, jokes, hypotheticals, and quoted material. Record whether information is user-confirmed or inferred. Resolve conflicts by giving priority to the latest confirmed user correction.
 
-## Learning and updates
+Retrieve only context relevant to the current request. Keep global preferences separate from project-specific decisions.
 
-Do not treat every statement as permanent truth. Distinguish durable facts from temporary circumstances, speculation, jokes, hypotheticals, and quoted material. Resolve conflicts by preserving history and marking old values as superseded rather than silently rewriting the past.
+## Privacy and retention
 
-The user must be able to inspect, correct, export, and delete memory. Sensitive information should not be retained merely because it appeared in a conversation.
+Never place passwords, API keys, access tokens, recovery codes, or other secrets in GitHub. Public repository files must not contain sensitive private records. Store sensitive information only in an appropriately access-controlled system, with explicit user authorization and suitable retention controls.
 
-## Retrieval
+The user should be able to inspect, correct, export, and delete stored information. Do not retain sensitive information merely because it appeared in a conversation.
 
-Retrieve only context relevant to the current request. Rank by relevance, recency, confidence, and user confirmation. Cite or identify source records internally so ERICA can explain where an important remembered detail came from.
+## Optional private storage
 
-## Conversation archive
-
-Archive storage must be encrypted when private. Store timestamps, conversation identifiers, project associations, and integrity metadata. Avoid placing secrets in logs. Define retention and deletion behavior before enabling automatic archival.
-
-## Cross-model continuity
-
-Models access memory only through a controlled API or retrieval layer. Do not rely on pasting an entire archive into prompts. The memory service owns persistence; the model receives only the context necessary for the current task.
+An encrypted local vault or remote memory service may be added for private records that do not belong in a public repository. Such storage is a separate capability and is not a prerequisite for reading or updating ERICA's public framework files.
