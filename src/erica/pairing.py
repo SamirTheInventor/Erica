@@ -28,7 +28,7 @@ def main() -> None:
     if not token or not project_id:
         raise SystemExit("ERICA returned an incomplete pairing response.")
     try:
-        keyring.set_password("ERICA", base_url, token)
+        keyring.set_password("ERICA", f"{base_url}|{project_id}", token)
     except Exception:
         raise SystemExit("The OS keychain is unavailable. No token was saved.") from None
     print(f"Paired successfully with project: {project_id}")
