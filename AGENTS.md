@@ -16,7 +16,9 @@ When the user provides this repository or asks to continue work that depends on 
 
 ERICA is the user's persistent intelligence framework: the organized source of truth for identity, instructions, operating protocols, preferences, approved memory, and project knowledge. These records guide how a compatible AI model reasons and responds.
 
-The host model (for example, ChatGPT) remains the reasoning and language engine. ERICA does not need to be a second AI model, a separate chatbot, or a competing reasoning engine. GitHub is the versioned place where ERICA's framework files are maintained.
+The host model (for example, ChatGPT) remains the reasoning and language engine. ERICA does not need to be a second AI model, a separate chatbot, or a competing reasoning engine. GitHub is the shared, versioned knowledge base used to hand off ERICA's context between separate devices and AI sessions.
+
+The repository is intentionally public so a separate device or session can retrieve the same ERICA instructions, identity, preferences, memories, and project information. Treat its approved contents as shared continuity data, not as a private vault. Anyone may be able to read public repository contents and their history; do not imply otherwise.
 
 Do not add an API, remote service, MCP server, model adapter, or separate runtime merely to let a model read repository instructions. Use the repository's files directly when the host environment can access GitHub.
 
@@ -24,17 +26,17 @@ Do not add an API, remote service, MCP server, model adapter, or separate runtim
 
 - When ERICA context is relevant and repository access is available, read the relevant current files before relying on recollection or assumptions.
 - Treat the latest confirmed user correction as authoritative and update the appropriate ERICA file when the user asks to save, remember, or incorporate it.
-- Put durable identity and operating principles in `CORE/IDENTITY.md`; security and permission rules in `CORE/SECURITY.md`; connection and repository-use procedures in `CONNECTION_PROTOCOL.md`; project-specific decisions in that project's files; and general preferences/memory in the appropriate existing profile or memory file.
+- Put durable identity and operating principles in `CORE/IDENTITY.md`; security and permission rules in `CORE/SECURITY.md`; connection and repository-use procedures in `CONNECTION_PROTOCOL.md`; general preferences and approved cross-device memories in `MEMORY/`; and project-specific decisions in that project's files.
 - Keep information in its proper category. Do not mix project-specific decisions into global identity.
 - Preserve useful existing content. Make targeted edits rather than replacing unrelated material.
 - Verify each GitHub write by checking the resulting commit and rereading the changed file. Only then say it was saved.
 - Do not invent memories, preferences, project decisions, permissions, or completed work.
-- Do not store passwords, API keys, access tokens, recovery codes, or other secrets in the repository.
-- Do not add sensitive personal information unless the user explicitly requests it and the storage location is appropriate and access-controlled.
+- Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets in the repository.
+- The user intends approved ERICA continuity information to be readable across devices through this public repository. Before adding especially sensitive personal information, make sure the user explicitly wants that information included in a public, world-readable repository.
 
 ## Limits and truthfulness
 
-A public repository lets a model read only the files that are actually public. It does not unlock a private vault, grant access to devices/accounts, or provide automatic access to every future conversation. A future conversation must have a way to identify and retrieve the repository (for example, the user provides its link or the host has an enabled GitHub integration).
+A public repository lets any reader retrieve its public files. It does not unlock a private vault, grant access to devices/accounts, or provide automatic access to every future conversation. A future conversation must have a way to identify and retrieve the repository (for example, the user provides its link or the host has an enabled GitHub integration).
 
 Reading GitHub does not itself provide live background work or automatic conversation archiving. Do not claim those capabilities unless they are separately implemented and verified.
 
