@@ -34,6 +34,12 @@ class EricaCore:
     def recall(self, query: str) -> list[dict[str, object]]:
         return self.memory.search(query)
 
+    def correct(self, record_id: str, content: str) -> bool:
+        return self.memory.update(record_id, content=content)
+
+    def forget(self, record_id: str) -> bool:
+        return self.memory.delete(record_id)
+
     def close(self) -> None:
         self.memory.close()
         self.vault.lock()
