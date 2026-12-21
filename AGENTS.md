@@ -41,7 +41,7 @@ The development branch `feature/scoped-ai-handoff` contains a prototype remote s
 - Server-enforced project filtering on memory reads and writes.
 - Owner-visible client listing and individual revocation; owner lock revokes paired clients.
 
-This is source code only. It is not deployed to a trusted host, is not a production security implementation, and does not automatically connect arbitrary AI chat products. A compatible client must exchange a pairing code over HTTPS, securely store the returned scoped token, call the session verification endpoint, and use the REST API. If a client cannot make those requests or safely store the token, report that it cannot connect. Do not simulate a connection.
+This is source code only. It is not deployed to a trusted host or a production security implementation. The branch also includes an optional MCP adapter for compatible AI applications. On the client device, `erica-pair` exchanges the one-time code and stores the scoped token in the OS keychain; `erica-mcp` verifies the exact project scope before exposing project-only tools. The AI application must support local MCP servers and environment configuration. This does not automatically integrate ERICA into every AI chat product. If a client cannot launch the adapter or verify its scope, report that it cannot connect. Do not simulate a connection.
 
 The owner enters the vault password only in ERICA's trusted login interface. Pairing codes and bearer tokens must not be placed in ordinary conversation history, prompts, URLs, repository files, or logs. A successful connection claim requires a successful authenticated `GET /v1/session` response and a scope match.
 
