@@ -8,17 +8,25 @@ ERICA is the user's persistent intelligence framework: an organized, version-con
 
 The AI model (for example, ChatGPT) remains the reasoning engine. ERICA supplies the persistent context: who the user is, how they prefer decisions to be made, the protocols they establish, what they want remembered, and the current state of their projects.
 
-GitHub is the source of truth for these framework files. The model reads the relevant files when ERICA context is needed and updates them when the user asks it to save or correct information.
+GitHub is the shared source of truth and handoff point between separate devices and AI sessions. The repository is intentionally public so another device/session can read the same ERICA instructions, identity, approved memories, preferences, protocols, and project records and continue from that shared state.
 
-**Reading and editing repository files do not, by themselves, require a separate AI model, API, MCP server, remote ERICA service, or custom chat application.** Those may be separate future options for capabilities that direct repository access cannot provide.
+The repository is not merely documentation about ERICA. Its organized files are ERICA's persistent knowledge base.
+
+**Reading and editing repository files do not, by themselves, require a separate AI model, API, MCP server, remote ERICA service, or custom chat application.** Those may be separate future options only for capabilities that direct repository access cannot provide.
 
 ## Instructions for AI models
 
-When the user provides this repository or asks to continue work that depends on ERICA, read [AGENTS.md](AGENTS.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md). Then retrieve only the relevant project, preference, or memory files.
+When the user provides this repository or asks to continue work that depends on ERICA, read [AGENTS.md](AGENTS.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md). Then retrieve the relevant memory and project files.
 
 Use current repository contents rather than assuming old conversation summaries are current. Make targeted edits when the user asks to save or correct information, and verify every GitHub write before confirming it.
 
-A future chat needs a way to identify and retrieve this repository (for example, the user provides its link or the host has an enabled GitHub integration). The repository does not automatically load itself into every conversation.
+A separate device/session can continue from ERICA by retrieving this same repository. A new chat still needs a way to identify and retrieve it (for example, the repository link or an enabled GitHub integration); GitHub does not automatically inject files into every chat without retrieval.
+
+## Public repository and privacy
+
+The repository is public intentionally to make cross-device handoff possible without a separate synchronization service. Its approved continuity contents are therefore readable by anyone, not just the user or their devices. The user chooses what information belongs in this shared knowledge base.
+
+Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets in GitHub. Before adding especially sensitive personal information, confirm that the user intends it to be part of this public shared record. Public commits and history may remain copied even after a later edit.
 
 ## Organization
 
@@ -34,7 +42,7 @@ A future chat needs a way to identify and retrieve this repository (for example,
 ## Important boundaries
 
 - The model reasons; ERICA provides persistent context and protocols.
-- Public GitHub files are not a private vault. Never commit passwords, API keys, tokens, or sensitive private records.
+- Public repository contents are shared with anyone who can access GitHub; they are not private.
 - Reading a repository does not authenticate a user or grant access to accounts, devices, or private services.
 - Repository access does not automatically archive every conversation or run background tasks.
 - A feature is not implemented merely because it appears in documentation.
