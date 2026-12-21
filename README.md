@@ -85,7 +85,7 @@ Enter the one-time code at the hidden terminal prompt. The scoped token is saved
 - `ERICA_SERVER_URL`: trusted ERICA HTTPS URL.
 - `ERICA_EXPECTED_PROJECT_ID`: exact project ID approved by the owner.
 
-The adapter verifies the session and scope before exposing tools. It provides only project status/search/save tools. A compatible AI application must support local MCP servers and environment configuration. The repository link alone does not add an integration to an AI product.
+The adapter verifies the session and scope before exposing tools. It provides only project status/search/save/correction tools. A compatible AI application must support local MCP servers and environment configuration. The repository link alone does not add an integration to an AI product.
 
 ## Tests
 
