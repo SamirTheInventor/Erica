@@ -18,6 +18,8 @@ The repository is not merely documentation about ERICA. Its organized files are 
 
 When the user provides this repository or asks to continue work that depends on ERICA, read [AGENTS.md](AGENTS.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md). Then retrieve the relevant memory and project files.
 
+At startup, the model must first retrieve and load the required ERICA files. After a successful load, it confirms the connection and then asks the user for the ERICA password. It must not claim that authentication succeeded unless a real verifier checked the password. See [the startup protocol](CONNECTION_PROTOCOL.md#startup-and-password-prompt-sequence).
+
 Use current repository contents rather than assuming old conversation summaries are current. Make targeted edits when the user asks to save or correct information, and verify every GitHub write before confirming it.
 
 A separate device/session can continue from ERICA by retrieving this same repository. A new chat still needs a way to identify and retrieve it (for example, the repository link or an enabled GitHub integration); GitHub does not automatically inject files into every chat without retrieval.
