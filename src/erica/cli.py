@@ -1,18 +1,20 @@
-"""Minimal local CLI for creating and using an ERICA encrypted memory vault."""
+"""Local CLI for ERICA's encrypted memory and model-connected assistant."""
 from __future__ import annotations
 
 import argparse
 import getpass
 from pathlib import Path
 
+from .assistant import EricaAssistant
 from .core import EricaCore
+from .provider import ModelConfig, ProviderError
 from .vault import Vault, VaultAlreadyExists, VaultError
 
 DEFAULT_DATA = Path.home() / ".erica"
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="erica", description="ERICA local memory foundation")
+    parser = argparse.ArgumentParser(prog="erica", description="ERICA personal intelligence bridge")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="Private data directory (default: ~/.erica)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="Create a new encrypted local vault")
@@ -25,6 +27,7 @@ def main() -> int:
     correct = commands.add_parser("correct", help="Replace the content of one memory record")
     correct.add_argument("record_id")
     commands.add_parser("status", help="Authenticate and show local ERICA status")
+    commands.add_parser("chat", help="Start an interactive conversation through a configured AI model")
     args = parser.parse_args()
 
     try:
@@ -60,11 +63,27 @@ def main() -> int:
             elif args.command == "correct":
                 content = input("Corrected memory text: ").strip()
                 print("Memory updated." if erica.correct(args.record_id, content) else "Memory not found.")
+            elif args.command == "chat":
+                config = ModelConfig.from_environment()
+                assistant = EricaAssistant(erica, config)
+                print(f"ERICA connected to model: {config.model}")
+                print("Type /exit to end this session. Conversation turns are encrypted in local memory.")
+                while True:
+                    try:
+                        message = input("\nYou: ").strip()
+                    except EOFError:
+                        break
+                    if message.casefold() in {"/exit", "/quit"}:
+                        break
+                    if not message:
+                        continue
+                    try:
+                        print(f"\nERICA: {assistant.reply(message)}")
+                    except ProviderError as exc:
+                        print(f"ERICA connection error: {exc}")
+                print("ERICA session ended.")
         return 0
-    except VaultAlreadyExists as exc:
-        print(str(exc))
-        return 2
-    except VaultError as exc:
+    except (VaultAlreadyExists, VaultError, ProviderError) as exc:
         print(str(exc))
         return 2
 
