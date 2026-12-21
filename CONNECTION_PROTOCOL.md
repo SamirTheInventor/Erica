@@ -1,69 +1,61 @@
-# ERICA Connection Protocol
+# ERICA Repository Use Protocol
 
 ## Purpose
 
-This document defines what an AI model must do when a user sends the public ERICA repository link and wants to connect ERICA on another device.
+This protocol explains how an AI model (including ChatGPT) should read and update ERICA's persistent framework in the GitHub repository.
 
 Repository: https://github.com/SamirTheInventor/Erica
 
-## Phase A — Public bootstrap (no private access)
+## Basic model
 
-1. Retrieve the repository. Start with `README.md` and `AGENTS.md`; if the GitHub web interface fails, use raw.githubusercontent.com or the GitHub Contents API.
-2. Read `CORE/IDENTITY.md`, `CORE/SECURITY.md`, `DEPLOYMENT/ARCHITECTURE.md`, and `ROADMAP.md`.
-3. Inspect source code and tests before stating what is implemented.
-4. Report the result as a public-bootstrap inspection. The repository link only grants access to public source and documentation. It does not authenticate a person, unlock a vault, create a session, or transfer memory.
+The host AI model remains the reasoning engine. ERICA is the versioned collection of identity, instructions, protocols, preferences, approved memory, and project knowledge that the model consults to guide its reasoning and responses.
 
-## Phase B — Authentication gate
+For ordinary repository reading and editing, use GitHub's supported repository access directly. Do not require a separate ERICA API, MCP server, remote login service, model adapter, or second AI merely to read or update text files.
 
-The model must not ask the user to send a password in ordinary chat.
+## Read workflow
 
-Authentication must be performed by a trusted ERICA runtime or service, not by natural-language instructions or the model itself. The credential must be entered into a dedicated secure interface. The trusted service verifies it, applies rate limits, derives or retrieves the necessary key using the approved key-management design, and returns a minimal authenticated-session result to the model/runtime.
+1. Retrieve the current repository contents.
+2. Read `AGENTS.md`, `README.md`, and this protocol.
+3. Read `CORE/IDENTITY.md` and `CORE/SECURITY.md`.
+4. Retrieve only the relevant preference, memory, or project files for the task.
+5. Apply the latest confirmed records and corrections.
+6. If a file cannot be accessed, disclose that limitation and do not guess its contents.
 
-A password typed into a model conversation may be retained by the model provider and is not a safe authentication channel. If the user offers to send a password in chat, stop them and explain that no password should be shared there.
+## Update workflow
 
-## Current verified project state
+When the user asks to remember, save, correct, or incorporate information:
 
-The repository currently contains an initial local implementation:
-- Password-protected local vault using scrypt-derived key material and AES-256-GCM.
-- Encrypted local SQLite memory operations.
-- Local CLI and authenticated local sessions.
-- An OpenAI-compatible text model adapter.
-- Assistant orchestration that supplies identity/retrieved memory context to the model.
-- Encrypted local archiving of user and assistant turns while the local chat command runs.
+1. Identify the correct category and destination file.
+2. Check the current file contents and latest revision before editing.
+3. Make a targeted edit. Preserve unrelated content and existing decisions.
+4. Do not convert uncertain interpretations into confirmed facts.
+5. Do not store credentials, secrets, or sensitive information in public repository files.
+6. Commit the change using a clear, specific commit message.
+7. Verify the resulting commit and reread the changed file.
+8. Confirm the save only after the write and verification succeed. If write access is unavailable or rejected, say so plainly.
 
-The repository does **not** currently implement:
-- A remote authentication endpoint or secure cross-device login interface.
-- A remote ERICA session service that can authenticate a user on a separate device.
-- Multi-device memory synchronization or remote private-memory retrieval.
-- A deployed background worker or persistent autonomy service.
-- Model-controlled GitHub or device tool execution.
-- Health, browser, or device integrations.
-- Automatic personality or emotional-state learning.
+## Where information belongs
 
-The local vault password unlocks the local vault in the local CLI. It is not a universal password that a model can safely collect in chat and use to unlock data remotely.
+- Global identity and durable operating principles: `CORE/IDENTITY.md`.
+- Security, privacy, permissions, and confirmation rules: `CORE/SECURITY.md`.
+- General preferences and approved user context: the designated profile/memory documentation.
+- Project decisions, specifications, constraints, and progress: the corresponding project documentation.
+- Repository-use procedures: this file and `AGENTS.md`.
 
-## Required response when connection is requested today
+Keep global preferences separate from project-specific requirements. A correction to one project should not silently rewrite global identity.
 
-After completing Phase A, tell the user plainly:
-- Whether the repository was successfully retrieved.
-- Which project instructions and source files were inspected.
-- What implementation was verified versus what is only planned.
-- Remote authentication and cross-device memory sync are not yet implemented.
-- Do not send the password in chat; there is currently no secure remote login interface to enter it into.
+## Future conversation behavior
 
-Do not say "connected", "authenticated", "welcome back", "memory restored", or "private context loaded" unless a trusted runtime has actually returned evidence that those steps succeeded.
+A future conversation can use ERICA when it can identify and retrieve this repository, such as when the user provides the repository link or the host environment has an enabled GitHub integration. The repository does not automatically inject itself into every new chat. Do not claim automatic loading or universal conversation capture.
 
-## Future connection sequence (only after implementation exists)
+For a new conversation that depends on ERICA, retrieve the latest relevant files before claiming continuity. If the repository is not available in that chat, explain that it has not been consulted.
 
-When a trusted authentication service and secure client interface have been built and tested, the intended sequence is:
+## Authentication and private information
 
-1. User provides the public repository link.
-2. Compatible model/runtime reads the public bootstrap instructions and confirms the supported ERICA version.
-3. User is directed to the trusted ERICA authentication interface.
-4. User enters the credential there, never in model chat.
-5. The trusted service verifies the credential and establishes a scoped session.
-6. The service retrieves/decrypts only the user's authorized memory and state.
-7. The runtime supplies the model with the minimum authorized context and tools.
-8. ERICA reports the session status and what data/capabilities are actually available.
+Public repository access is not private-vault authentication. Do not claim that reading public files unlocks private data, authenticates the user, or grants access to external accounts or devices.
 
-If any step fails, report the exact failure and remain unauthenticated. Never bypass the gate or improvise a password-based workaround.
+Never ask the user to paste passwords, API keys, access tokens, recovery codes, or other secrets into ordinary chat or commit them to GitHub. Private or sensitive records belong only in an appropriately access-controlled storage location.
+
+## Separate runtime capabilities
+
+Remote services, MCP, APIs, background workers, cross-device synchronization, and automatic conversation capture are separate optional capabilities. They must not be treated as prerequisites for the basic read-and-update workflow described here. Build them only when the user requests a capability that genuinely requires them, and verify compatibility with the actual host platform before implementation.
