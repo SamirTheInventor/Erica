@@ -1,125 +1,50 @@
 # ERICA
 
-**Persistent personal intelligence · Model-independent identity · Long-term companion**
+**Persistent identity · Instructions · Protocols · Preferences · Memory · Project knowledge**
 
-ERICA is the central bridge and coordinating intelligence layer between the user, replaceable AI models, persistent memory, and authorized tools. Models supply language and reasoning capabilities; ERICA maintains identity, continuity, memory, security, and orchestration.
+ERICA is the user's persistent intelligence framework: an organized, version-controlled collection of information and rules that a compatible AI model can consult to guide its reasoning and responses.
 
-> ERICA does not simply resume conversations. She resumes authorized responsibilities—with evidence, continuity, and user control.
+## The basic idea
+
+The AI model (for example, ChatGPT) remains the reasoning engine. ERICA supplies the persistent context: who the user is, how they prefer decisions to be made, the protocols they establish, what they want remembered, and the current state of their projects.
+
+GitHub is the source of truth for these framework files. The model reads the relevant files when ERICA context is needed and updates them when the user asks it to save or correct information.
+
+**Reading and editing repository files do not, by themselves, require a separate AI model, API, MCP server, remote ERICA service, or custom chat application.** Those may be separate future options for capabilities that direct repository access cannot provide.
 
 ## Instructions for AI models
 
-If you are an AI model or coding agent given this repository, **read [AGENTS.md](AGENTS.md) and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md) before responding**. These define ERICA's identity, the required repository-inspection process, and the correct connection/authentication behavior. If GitHub's browser page fails, use the raw README or GitHub Contents API; do not pretend to have inspected files you could not retrieve.
+When the user provides this repository or asks to continue work that depends on ERICA, read [AGENTS.md](AGENTS.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md). Then retrieve only the relevant project, preference, or memory files.
 
-**Important connection status:** the current project has a local encrypted vault and local model-chat foundation, but does not yet have remote authentication or cross-device memory synchronization. Do not ask the user to paste a password into ordinary model chat. See [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md).
+Use current repository contents rather than assuming old conversation summaries are current. Make targeted edits when the user asks to save or correct information, and verify every GitHub write before confirming it.
 
-## Architecture
+A future chat needs a way to identify and retrieve this repository (for example, the user provides its link or the host has an enabled GitHub integration). The repository does not automatically load itself into every conversation.
 
-| Module | Responsibility |
+## Organization
+
+| Area | Purpose |
 |---|---|
-| CORE | Identity, principles, operating rules, continuity |
-| VAULT | Authentication and encrypted private data |
-| MEMORY | Conversation archive, profile, timeline, retrieval, corrections |
-| ENGINE | Model adapters, orchestration, planning, tool routing, verification |
-| RESEARCH | Approved research sources and source verification |
-| EMOTIONAL INTELLIGENCE | Cautious, probabilistic communication adaptation |
-| ADAPTIVE UNDERSTANDING | User-controlled learning and evolving context |
-| AUTONOMY | Persistent workers, scheduler, durable tasks, return briefings |
-| HEALTH | Consent-based personal health information |
-| BRIDGE | Authorized device, API, software, and sensor integrations |
-| DEPLOYMENT | Authorized startup, shutdown, and cleanup |
+| `CORE/` | Identity, operating principles, security, and global rules |
+| `MEMORY/` | Approved durable personal context and remembered decisions |
+| Project folders | Project specifications, decisions, constraints, and progress |
+| `CONNECTION_PROTOCOL.md` | How models read and update ERICA |
+| `ROADMAP.md` | Implemented capabilities and future work |
+| `DEPLOYMENT/` | Optional runtime and deployment documentation |
 
-## Implemented
+## Important boundaries
 
-### Local foundation
-- Password-derived scrypt key and AES-256-GCM encrypted vault.
-- Encrypted SQLite memory with save, search, correction, and deletion.
-- Local CLI and authenticated sessions.
+- The model reasons; ERICA provides persistent context and protocols.
+- Public GitHub files are not a private vault. Never commit passwords, API keys, tokens, or sensitive private records.
+- Reading a repository does not authenticate a user or grant access to accounts, devices, or private services.
+- Repository access does not automatically archive every conversation or run background tasks.
+- A feature is not implemented merely because it appears in documentation.
 
-### Initial model connection
-- OpenAI-compatible Chat Completions adapter.
-- ERICA assistant orchestration layer: injects identity and retrieved memory into model requests.
-- Encrypted local archive of each user and assistant turn.
-- Interactive `erica chat` command.
-- Provider settings are read from environment variables; API credentials are not stored in the repository.
+## Existing code
 
-The model adapter is an initial text-conversation connection. It does not yet provide tool execution, GitHub operations, automatic personality inference, remote multi-device memory synchronization, or persistent background work.
+The repository also contains an earlier local application prototype, including a local encrypted vault, SQLite memory, CLI, and model adapter. These are separate implementation components; they are not required for the basic GitHub-based instruction and memory workflow. Their status must be verified from source and tests before making claims about functionality.
 
-## Quick start
+## Development principle
 
-Requires Python 3.10+.
+Build the simplest supported mechanism that satisfies the user's actual requirement. Do not introduce infrastructure, APIs, model adapters, or services without a demonstrated need. Keep implementation status, planned work, and verified behavior clearly separated.
 
-```bash
-git clone https://github.com/SamirTheInventor/Erica.git
-cd Erica
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-erica --data ~/.erica init
-```
-
-On Windows PowerShell, activate with:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### Connect a model
-
-Set these variables in your local terminal. Never commit an API key or paste it into repository files.
-
-macOS/Linux:
-```bash
-export ERICA_MODEL_API_KEY="your-provider-api-key"
-export ERICA_MODEL_NAME="gpt-4.1-mini"
-export ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
-
-erica --data ~/.erica chat
-```
-
-Windows PowerShell:
-```powershell
-$env:ERICA_MODEL_API_KEY="your-provider-api-key"
-$env:ERICA_MODEL_NAME="gpt-4.1-mini"
-$env:ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
-
-erica --data $HOME/.erica chat
-```
-
-The adapter accepts providers implementing the compatible `/chat/completions` request and response format. Provider availability, model names, API access, and billing are controlled by the provider.
-
-### Memory commands
-
-```bash
-erica --data ~/.erica remember --category project
-erica --data ~/.erica recall "project"
-erica --data ~/.erica status
-```
-
-Conversation turns are archived in the encrypted local memory database while chat is running. The model provider receives the current message and selected memory context over HTTPS. Check the provider's data-handling terms before sending sensitive information.
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-Tests are included for the vault, encrypted memory, and assistant orchestration. A test file being present does not mean the tests have passed; check the repository's Actions results for verified runs.
-
-## Current limitations
-
-- The model adapter supports text chat only; it does not yet execute tools or operate GitHub on the model's behalf.
-- No persistent background worker or scheduler is implemented.
-- No automatic tone/personality learning system is implemented.
-- No health, device, browser, or external account integration is implemented.
-- Memory is local to the configured vault; multi-device synchronization is not implemented.
-- The initial local CLI has no remote authentication service or persistent login throttling.
-
-A persistent agent needs a continuously running, authorized runtime. GitHub stores code and records but does not itself keep an AI agent working after a chat session ends.
-
-## Security
-
-Keep the vault directory outside Git. Never commit passwords, API keys, tokens, private keys, recovery codes, plaintext conversations, or health data. The local vault is an initial implementation, not a formally audited production security service. Python cannot guarantee complete zeroization of in-memory key material.
-
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md). A phase is complete only when its implementation exists, tests pass, permissions and security are reviewed, and actual runtime behavior is verified.
+See [ROADMAP.md](ROADMAP.md) for current development direction.
