@@ -32,9 +32,18 @@ Do not convert roadmap items or design documents into claims of working function
 
 Follow `CONNECTION_PROTOCOL.md` exactly.
 
-**Never ask the user to paste an ERICA vault password, provider API key, token, or other secret into ordinary model chat.** A model prompt is not an authentication system. The current repository does not implement a remote authentication service, remote session establishment, or multi-device memory synchronization. Until a trusted authentication interface and service are implemented and verified, report that connection is not available. Do not simulate a successful login, claim that private memory has loaded, or imply that the public repository link itself connects a device.
+**Never ask the user to paste an ERICA vault password, provider API key, token, or other secret into ordinary model chat.** A model prompt is not an authentication system. The public GitHub repository link is not a connection.
 
-When a secure authentication service is eventually available, direct the user to its trusted interface. Credential verification and key handling must happen outside the model. The model may receive only a safe success/failure/session result and the minimum authorized context needed for its task.
+The development branch `feature/scoped-ai-handoff` contains a prototype remote session service with:
+- A dedicated browser login interface that authenticates against the local vault.
+- One-time pairing codes scoped to one project and one named client.
+- Short-lived bearer sessions for paired clients.
+- Server-enforced project filtering on memory reads and writes.
+- Owner-visible client listing and individual revocation; owner lock revokes paired clients.
+
+This is source code only. It is not deployed to a trusted host or a production security implementation. The branch also includes an optional MCP adapter for compatible AI applications. It exposes project-scoped search, save, and version-preserving correction tools. On the client device, `erica-pair` exchanges the one-time code and stores the scoped token in the OS keychain; `erica-mcp` verifies the exact project scope before exposing project-only tools. The AI application must support local MCP servers and environment configuration. This does not automatically integrate ERICA into every AI chat product. If a client cannot launch the adapter or verify its scope, report that it cannot connect. Do not simulate a connection.
+
+The owner enters the vault password only in ERICA's trusted login interface. Pairing codes and bearer tokens must not be placed in ordinary conversation history, prompts, URLs, repository files, or logs. A successful connection claim requires a successful authenticated `GET /v1/session` response and a scope match.
 
 ## Trust and safety
 
