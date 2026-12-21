@@ -1,63 +1,33 @@
 # ERICA Remote Handoff — Scoped Pairing
 
-This is a development API for a controlled, one-project handoff. It is not a hosted ERICA instance.
+This is a development API and optional MCP client adapter, not a hosted ERICA instance.
 
 ## Owner flow
 
-1. Start the service on a trusted host and expose it only through a correctly configured HTTPS reverse proxy.
-2. Open the ERICA page at the service's trusted HTTPS address.
-3. Enter the vault password in the ERICA page, never in model chat.
-4. Enter the exact project ID and a descriptive client label, then create a one-time pairing code.
-5. Give that code only to the intended client through its secure connection/configuration interface. It expires after five minutes and can be used once.
-6. Review connected clients in ERICA. Revoke an individual client or use **Lock all** to revoke the owner session and every paired client.
+1. Start the service on a trusted host behind a correctly configured HTTPS reverse proxy.
+2. Open the ERICA page at the trusted HTTPS address and enter the vault password there, never in model chat.
+3. Enter the exact project ID and client label; create a one-use pairing code.
+4. On the second device, install `python -m pip install -e ".[client]"`.
+5. Set `ERICA_SERVER_URL` to the trusted HTTPS address and run `erica-pair`. Enter the one-time code at the hidden terminal prompt. The scoped token is stored in the device OS keychain.
+6. Configure the AI application's MCP client to launch `erica-mcp`, with `ERICA_SERVER_URL` and `ERICA_EXPECTED_PROJECT_ID` in its environment.
+7. The adapter verifies the session and exact project scope before exposing tools.
+8. Review connected clients in ERICA. Revoke one client or use **Lock all** to revoke the owner session and all paired clients.
 
-## Client exchange
+## MCP tools
 
-The client exchanges the owner-issued code:
+- `erica_connection_status` — confirms the live scoped session and project ID.
+- `erica_search_project_memory(query, limit)` — searches only the authorized project.
+- `erica_save_project_memory(content, category)` — saves only to the authorized project.
 
-```http
-POST /v1/pairings/exchange
-Content-Type: application/json
-
-{"code":"<one-time-code>"}
-```
-
-It receives a short-lived bearer token limited to the named project. The client must store that token in its own secret store, not in conversation history, prompts, URLs, or logs.
-
-Verify the session:
-
-```http
-GET /v1/session
-Authorization: Bearer <scoped-token>
-```
-
-A successful response identifies `access: "project"` and the exact `project_id`. The client must not report Connected until this response succeeds and matches the owner-approved scope.
-
-Read or search only that project:
-
-```http
-GET /v1/memory?limit=50
-Authorization: Bearer <scoped-token>
-```
-
-Save a project record; the server assigns the token's project scope even if the client omits `project_id`:
-
-```http
-POST /v1/memory
-Authorization: Bearer <scoped-token>
-Content-Type: application/json
-
-{"content":"Updated project decision","category":"project"}
-```
-
-A scoped client receives 403 if it asks for another project. It cannot create pairings, list clients, revoke other clients, or use owner-only operations.
+The adapter does not expose arbitrary file access, shell execution, GitHub write access, owner memory, health data, or administrative controls.
 
 ## Important boundaries
 
-- Reading the public GitHub repository does not connect a model.
-- This REST API does not automatically integrate with every AI chat product. A compatible client must be able to make HTTPS requests and keep its bearer token in protected configuration. A supported MCP/connector adapter is a separate integration.
+- Public GitHub access does not connect a model.
+- The MCP adapter works only with AI applications that support local MCP servers and environment configuration.
 - The service remains loopback-bound by default and must not be exposed directly to the internet.
-- The current session index and pairing grants are process-local. Restart revokes all sessions and pairing codes.
-- Client sessions end when the owner session expires or is revoked. The initial service is single-process only.
-- There is no production host, DNS name, TLS configuration, external AI connector, durable grant store, or formal security review included here.
+- Sessions and pairing grants are process-local; restart revokes them. One worker only.
+- Client sessions end when the owner session expires or is revoked.
+- No production host, DNS name, TLS configuration, durable grant store, or formal security review is included.
+- No live external AI client test has been completed.
 - Do not use this development service for real private or health information until deployment and security review are complete.
