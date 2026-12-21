@@ -57,6 +57,7 @@ class MemoryStore:
         source: str = "user",
         confidence: float = 1.0,
         sensitivity: str = "normal",
+        project_id: str | None = None,
     ) -> str:
         if not content.strip():
             raise ValueError("Memory content cannot be empty.")
@@ -70,6 +71,7 @@ class MemoryStore:
             "source": source,
             "confidence": confidence,
             "sensitivity": sensitivity,
+            "project_id": project_id,
         }
         nonce, ciphertext = self._encode(record_id, payload)
         with self._db:
@@ -84,6 +86,7 @@ class MemoryStore:
         aad = _AAD_PREFIX + record_id.encode("ascii")
         raw = self._vault.decrypt(nonce, ciphertext, associated_data=aad)
         payload = json.loads(raw.decode("utf-8"))
+        payload.setdefault("project_id", None)
         return {"id": record_id, "created_at": created_at, **payload}
 
     def get(self, record_id: str) -> dict[str, Any] | None:
@@ -102,6 +105,7 @@ class MemoryStore:
         source: str | None = None,
         confidence: float | None = None,
         sensitivity: str | None = None,
+        project_id: str | None = None,
     ) -> bool:
         row = self._db.execute(
             "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
@@ -124,9 +128,11 @@ class MemoryStore:
             current["confidence"] = confidence
         if sensitivity is not None:
             current["sensitivity"] = sensitivity
+        if project_id is not None:
+            current["project_id"] = project_id
         payload = {
             key: current[key]
-            for key in ("content", "category", "source", "confidence", "sensitivity")
+            for key in ("content", "category", "source", "confidence", "sensitivity", "project_id")
         }
         nonce, ciphertext = self._encode(record_id, payload)
         with self._db:
@@ -141,21 +147,35 @@ class MemoryStore:
             cursor = self._db.execute("DELETE FROM memories WHERE id = ?", (record_id,))
         return cursor.rowcount > 0
 
-    def list(self, *, category: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+    def list(
+        self,
+        *,
+        category: str | None = None,
+        limit: int = 100,
+        project_id: str | None = None,
+    ) -> list[dict[str, Any]]:
         rows: Iterable[tuple[Any, ...]] = self._db.execute(
             "SELECT id, created_at, nonce, ciphertext FROM memories ORDER BY created_at DESC"
         ).fetchall()
         results = [self._decode(row) for row in rows]
         if category:
             results = [item for item in results if item["category"] == category]
+        if project_id is not None:
+            results = [item for item in results if item.get("project_id") == project_id]
         return results[:max(0, limit)]
 
-    def search(self, query: str, *, limit: int = 20) -> list[dict[str, Any]]:
+    def search(
+        self,
+        query: str,
+        *,
+        limit: int = 20,
+        project_id: str | None = None,
+    ) -> list[dict[str, Any]]:
         needle = query.casefold().strip()
         if not needle:
             return []
         matches = [
-            item for item in self.list(limit=10000)
+            item for item in self.list(limit=10000, project_id=project_id)
             if needle in item["content"].casefold()
         ]
         return matches[:max(0, limit)]
