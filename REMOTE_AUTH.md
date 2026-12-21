@@ -18,6 +18,7 @@ This is a development API and optional MCP client adapter, not a hosted ERICA in
 - `erica_connection_status` — confirms the live scoped session and project ID.
 - `erica_search_project_memory(query, limit)` — searches only the authorized project.
 - `erica_save_project_memory(content, category)` — saves only to the authorized project.
+- `erica_correct_project_memory(record_id, content)` — adds a corrected version and marks the old record superseded.
 
 The adapter does not expose arbitrary file access, shell execution, GitHub write access, owner memory, health data, or administrative controls.
 
