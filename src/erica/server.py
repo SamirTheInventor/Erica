@@ -195,6 +195,9 @@ class SessionManager:
         with self._lock:
             if not owner.owner:
                 raise HTTPException(403, "Owner session required.")
+            owner_key = next((key for key, value in self._sessions.items() if value is owner), None)
+            if owner_key is None:
+                raise HTTPException(401, "Owner session is no longer active.")
             return [
                 {
                     "session_id": item.session_id,
@@ -203,15 +206,18 @@ class SessionManager:
                     "expires_at": int(item.expires_at),
                 }
                 for item in self._sessions.values()
-                if not item.owner and item.parent_key in self._sessions
+                if not item.owner and item.parent_key == owner_key
             ]
 
     def revoke_client(self, owner: ActiveSession, session_id: str) -> bool:
         with self._lock:
             if not owner.owner:
                 raise HTTPException(403, "Owner session required.")
+            owner_key = next((key for key, value in self._sessions.items() if value is owner), None)
+            if owner_key is None:
+                raise HTTPException(401, "Owner session is no longer active.")
             for key, item in list(self._sessions.items()):
-                if not item.owner and item.session_id == session_id and item.parent_key in self._sessions:
+                if not item.owner and item.session_id == session_id and item.parent_key == owner_key:
                     self._sessions.pop(key, None)
                     return True
             return False
@@ -335,10 +341,11 @@ def create_app(data_directory=None):
     @app.post("/v1/pairings/exchange", status_code=201)
     def exchange_pairing(body: ExchangeBody):
         token, pairing = manager.exchange_pairing(body.code)
+        paired_session = manager.get(token)
         return {
             "access_token": token,
             "token_type": "Bearer",
-            "expires_in": SESSION_TTL_SECONDS,
+            "expires_in": max(0, int(paired_session.expires_at - time.time())),
             "access": "project",
             "project_id": pairing.project_id,
             "client_label": pairing.client_label,
