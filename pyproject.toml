@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 dependencies = ["cryptography>=42.0"]
 
 [project.optional-dependencies]
-server = ["fastapi>=0.110", "uvicorn>=0.27"]
+server = ["fastapi>=0.110", "uvicorn>=0.27", "httpx>=0.27"]
 
 [project.scripts]
 erica = "erica.cli:main"
