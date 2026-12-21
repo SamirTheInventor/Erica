@@ -1,46 +1,63 @@
-# ERICA Remote Authentication — Initial Milestone
+# ERICA Remote Handoff — Scoped Pairing
 
-This branch introduces the first remote-session service. It is a development milestone, not a production deployment.
+This is a development API for a controlled, one-project handoff. It is not a hosted ERICA instance.
 
-## Intended flow
+## Owner flow
 
-1. Open the ERICA secure login page on the trusted service over HTTPS.
-2. Enter the local vault password only into that page.
-3. The service unlocks the existing encrypted vault and issues a random, short-lived bearer session.
-4. Authenticated clients can read and write encrypted memory through the API.
-5. Locking the session revokes the bearer token and closes the in-memory vault handle.
+1. Start the service on a trusted host and expose it only through a correctly configured HTTPS reverse proxy.
+2. Open the ERICA page at the service's trusted HTTPS address.
+3. Enter the vault password in the ERICA page, never in model chat.
+4. Enter the exact project ID and a descriptive client label, then create a one-time pairing code.
+5. Give that code only to the intended client through its secure connection/configuration interface. It expires after five minutes and can be used once.
+6. Review connected clients in ERICA. Revoke an individual client or use **Lock all** to revoke the owner session and every paired client.
 
-Never send the vault password, bearer token, or provider API key in ordinary model chat or commit them to Git.
+## Client exchange
 
-## Runtime boundary
+The client exchanges the owner-issued code:
 
-The service is process-local and sessions are held in memory. Restarting the service invalidates sessions. It must run as a single process for this initial implementation. The default listener binds only to loopback (`127.0.0.1:8765`). Put a trusted HTTPS reverse proxy in front of it for remote access; do not expose the application port directly to the internet. The proxy must forward the original HTTPS scheme so the application can reject remote plaintext HTTP.
+```http
+POST /v1/pairings/exchange
+Content-Type: application/json
 
-The initial in-process login throttle resets on process restart. A production deployment still needs persistent rate limiting, a reviewed proxy configuration, monitoring, backups/recovery, security review, and multi-worker-safe session storage.
-
-## Run locally
-
-Install the optional service dependencies:
-
-```bash
-python -m pip install -e ".[server]"
+{"code":"<one-time-code>"}
 ```
 
-Create or use an existing vault, then run:
+It receives a short-lived bearer token limited to the named project. The client must store that token in its own secret store, not in conversation history, prompts, URLs, or logs.
 
-```bash
-erica-server
+Verify the session:
+
+```http
+GET /v1/session
+Authorization: Bearer <scoped-token>
 ```
 
-Open `http://127.0.0.1:8765` locally. Localhost is permitted for development only. Remote access must use HTTPS through a trusted reverse proxy.
+A successful response identifies `access: "project"` and the exact `project_id`. The client must not report Connected until this response succeeds and matches the owner-approved scope.
 
-## API
+Read or search only that project:
 
-- `GET /health` — public service status only.
-- `POST /v1/session` — authenticate through the dedicated interface; returns a short-lived bearer token.
-- `GET /v1/session` — verify the current session.
-- `DELETE /v1/session` — revoke the current session and lock its vault handle.
-- `GET /v1/memory` — list or search authorized memories.
-- `POST /v1/memory` — save an authorized memory.
+```http
+GET /v1/memory?limit=50
+Authorization: Bearer <scoped-token>
+```
 
-All private routes require a bearer token. The web interface stores the token in session storage and clears it on logout or expiry. This initial service does not yet provide multi-device sync, a background worker, or model tool execution.
+Save a project record; the server assigns the token's project scope even if the client omits `project_id`:
+
+```http
+POST /v1/memory
+Authorization: Bearer <scoped-token>
+Content-Type: application/json
+
+{"content":"Updated project decision","category":"project"}
+```
+
+A scoped client receives 403 if it asks for another project. It cannot create pairings, list clients, revoke other clients, or use owner-only operations.
+
+## Important boundaries
+
+- Reading the public GitHub repository does not connect a model.
+- This REST API does not automatically integrate with every AI chat product. A compatible client must be able to make HTTPS requests and keep its bearer token in protected configuration. A supported MCP/connector adapter is a separate integration.
+- The service remains loopback-bound by default and must not be exposed directly to the internet.
+- The current session index and pairing grants are process-local. Restart revokes all sessions and pairing codes.
+- Client sessions end when the owner session expires or is revoked. The initial service is single-process only.
+- There is no production host, DNS name, TLS configuration, external AI connector, durable grant store, or formal security review included here.
+- Do not use this development service for real private or health information until deployment and security review are complete.
