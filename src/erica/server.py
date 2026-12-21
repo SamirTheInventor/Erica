@@ -65,6 +65,10 @@ class MemoryBody(BaseModel):
     project_id: str | None = Field(default=None, max_length=100)
 
 
+class CorrectionBody(BaseModel):
+    content: str = Field(min_length=1, max_length=20_000)
+
+
 class SessionManager:
     """Process-local sessions; only hashes of bearer tokens and pairing codes are indexed."""
 
@@ -363,16 +367,19 @@ def create_app(data_directory=None):
 
     @app.get("/v1/memory")
     def list_memory(query: str | None = None, limit: int = 50,
-                    project_id: str | None = None, session=Depends(authorized)):
+                    project_id: str | None = None, include_superseded: bool = False,
+                    session=Depends(authorized)):
         limit = max(1, min(limit, 100))
         if not session.owner:
             if project_id is not None and project_id != session.project_id:
                 raise HTTPException(403, "This client is not authorized for that project.")
             project_id = session.project_id
         items = (
-            session.core.memory.search(query, limit=limit, project_id=project_id)
+            session.core.memory.search(query, limit=limit, project_id=project_id,
+                                       include_superseded=include_superseded)
             if query
-            else session.core.memory.list(limit=limit, project_id=project_id)
+            else session.core.memory.list(limit=limit, project_id=project_id,
+                                          include_superseded=include_superseded)
         )
         return {"items": items, "project_id": project_id, "access": "owner" if session.owner else "project"}
 
@@ -391,6 +398,37 @@ def create_app(data_directory=None):
             project_id=project_id,
         )
         return {"id": record_id, "status": "saved", "project_id": project_id}
+
+
+    @app.post("/v1/memory/{record_id}/correct", status_code=201)
+    def correct_memory(record_id: str, body: CorrectionBody, session=Depends(authorized)):
+        current = session.core.memory.get(record_id)
+        if current is None:
+            raise HTTPException(404, "Memory record not found.")
+        if not session.owner and current.get("project_id") != session.project_id:
+            raise HTTPException(404, "Memory record not found.")
+        if current.get("status", "current") == "superseded":
+            raise HTTPException(409, "This memory record has already been superseded.")
+        new_id = session.core.remember(
+            body.content,
+            category=current.get("category", "general"),
+            source="owner-correction" if session.owner else "client-correction",
+            sensitivity=current.get("sensitivity", "private"),
+            project_id=current.get("project_id"),
+        )
+        if not session.core.memory.update(
+            record_id,
+            status="superseded",
+            superseded_by=new_id,
+        ):
+            session.core.memory.delete(new_id)
+            raise HTTPException(409, "Memory changed during correction. Retry after refreshing.")
+        return {
+            "status": "corrected",
+            "superseded_id": record_id,
+            "current_id": new_id,
+            "project_id": current.get("project_id"),
+        }
 
     return app
 
