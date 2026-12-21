@@ -2,33 +2,45 @@
 
 **Persistent identity · Instructions · Protocols · Preferences · Memory · Project knowledge**
 
-ERICA is the user's persistent intelligence framework: an organized, version-controlled collection of information and rules that a compatible AI model can consult to guide its reasoning and responses.
+ERICA is the user's persistent intelligence framework: an organized, version-controlled collection of information and rules that a compatible AI model consults to guide its reasoning and responses.
 
 ## The basic idea
 
-The AI model (for example, ChatGPT) remains the reasoning engine. ERICA supplies the persistent context: who the user is, how they prefer decisions to be made, the protocols they establish, what they want remembered, and the current state of their projects.
+The AI model (for example, ChatGPT) remains the intelligence and reasoning engine. ERICA supplies the persistent context: identity, preferences, operating instructions, decision protocols, approved memories, and project history.
 
-GitHub is the shared source of truth and handoff point between separate devices and AI sessions. The repository is intentionally public so another device/session can read the same ERICA instructions, identity, approved memories, preferences, protocols, and project records and continue from that shared state.
+GitHub is the shared source of truth and handoff point between separate devices and AI sessions. The repository's files are ERICA's persistent knowledge base, not merely documentation about a separate system. It is intentionally public so another device/session can retrieve the same records and continue from the shared state.
 
-The repository is not merely documentation about ERICA. Its organized files are ERICA's persistent knowledge base.
+Ordinary repository reading and editing do not require a second AI, custom API, MCP server, remote ERICA service, or model adapter. Use supported GitHub access directly when available.
 
-**Reading and editing repository files do not, by themselves, require a separate AI model, API, MCP server, remote ERICA service, or custom chat application.** Those may be separate future options only for capabilities that direct repository access cannot provide.
+## Starting ERICA in a new ChatGPT session
+
+1. The user provides this repository link: https://github.com/SamirTheInventor/Erica
+2. ChatGPT retrieves the current bootstrap files and relevant memory/project records.
+3. After successful retrieval, ChatGPT confirms: **“ERICA connection established.”**
+4. ChatGPT then asks: **“Enter your ERICA password to continue.”**
+5. ChatGPT must not claim secure authentication unless a trusted password verifier actually checks the credential.
+
+The confirmation means the repository was reached and the required context was loaded. It does not mean the user has been authenticated.
+
+A new chat still needs a way to identify and retrieve the repository, such as the link supplied by the user or an enabled GitHub integration. GitHub does not automatically inject repository files into every chat.
+
+## Password and security status
+
+The startup password prompt is documented, but this public repository does **not** currently implement secure cross-device password verification. A public file cannot safely contain the password, an encoded/reversible version, or a hash of a short password. Anyone could retrieve or crack it.
+
+A model's conversational comparison of a password is not secure authentication. Until a trusted verifier and non-public credential store exist, the prompt is only a demo/startup interaction. It must not unlock private data, accounts, devices, or privileged tools.
+
+Never commit passwords, API keys, access tokens, recovery codes, or other authentication secrets. Public repository contents and commit history may be copied by anyone.
 
 ## Instructions for AI models
 
-When the user provides this repository or asks to continue work that depends on ERICA, read [AGENTS.md](AGENTS.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md). Then retrieve the relevant memory and project files.
+At ERICA startup, read [AGENTS.md](AGENTS.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md), [MEMORY/ARCHITECTURE.md](MEMORY/ARCHITECTURE.md), and [ROADMAP.md](ROADMAP.md). Then retrieve the relevant current memory and project files.
 
-At startup, the model must first retrieve and load the required ERICA files. After a successful load, it confirms the connection and then asks the user for the ERICA password. It must not claim that authentication succeeded unless a real verifier checked the password. See [the startup protocol](CONNECTION_PROTOCOL.md#startup-and-password-prompt-sequence).
-
-Use current repository contents rather than assuming old conversation summaries are current. Make targeted edits when the user asks to save or correct information, and verify every GitHub write before confirming it.
-
-A separate device/session can continue from ERICA by retrieving this same repository. A new chat still needs a way to identify and retrieve it (for example, the repository link or an enabled GitHub integration); GitHub does not automatically inject files into every chat without retrieval.
+When the user asks to save or correct information, make a targeted update to the right file, preserve unrelated content, and verify the GitHub write by rereading it before confirming.
 
 ## Public repository and privacy
 
-The repository is public intentionally to make cross-device handoff possible without a separate synchronization service. Its approved continuity contents are therefore readable by anyone, not just the user or their devices. The user chooses what information belongs in this shared knowledge base.
-
-Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets in GitHub. Before adding especially sensitive personal information, confirm that the user intends it to be part of this public shared record. Public commits and history may remain copied even after a later edit.
+The repository is public intentionally for cross-device handoff. Its approved continuity contents are readable by anyone. The user chooses what information belongs in this shared knowledge base. Before adding especially sensitive personal information, confirm that the user intends it to be public.
 
 ## Organization
 
@@ -43,18 +55,18 @@ Never store passwords, API keys, access tokens, recovery codes, or other authent
 
 ## Important boundaries
 
-- The model reasons; ERICA provides persistent context and protocols.
-- Public repository contents are shared with anyone who can access GitHub; they are not private.
-- Reading a repository does not authenticate a user or grant access to accounts, devices, or private services.
+- The model reasons; ERICA supplies persistent context and protocols.
+- Public repository contents are shared with anyone who can access GitHub.
+- Repository access does not authenticate a person or grant access to accounts, devices, or private services.
 - Repository access does not automatically archive every conversation or run background tasks.
 - A feature is not implemented merely because it appears in documentation.
 
 ## Existing code
 
-The repository also contains an earlier local application prototype, including a local encrypted vault, SQLite memory, CLI, and model adapter. These are separate implementation components; they are not required for the basic GitHub-based instruction and memory workflow. Their status must be verified from source and tests before making claims about functionality.
+The repository contains an earlier local application prototype, including a local encrypted vault, SQLite memory, CLI, and model adapter. These components are separate from the basic GitHub-based knowledge-base handoff. Do not describe local authentication as cross-device authentication; verify source and runtime behavior before making implementation claims.
 
 ## Development principle
 
-Build the simplest supported mechanism that satisfies the user's actual requirement. Do not introduce infrastructure, APIs, model adapters, or services without a demonstrated need. Keep implementation status, planned work, and verified behavior clearly separated.
+Build the simplest supported mechanism that satisfies the user's actual requirement. Keep implemented behavior, demo behavior, planned work, and verified behavior clearly distinguished.
 
-See [ROADMAP.md](ROADMAP.md) for current development direction.
+See [ROADMAP.md](ROADMAP.md) for current direction.
