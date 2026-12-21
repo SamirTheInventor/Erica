@@ -70,6 +70,20 @@ def create_mcp_client(base_url: str, expected_project: str, token: str) -> FastM
             raise RuntimeError("ERICA returned a project scope mismatch.")
         return result
 
+
+    @mcp.tool()
+    def erica_correct_project_memory(record_id: str, content: str) -> dict[str, Any]:
+        """Correct a project record while preserving the previous version as superseded history."""
+        response = http.post(
+            f"/v1/memory/{record_id}/correct",
+            json={"content": content},
+        )
+        response.raise_for_status()
+        result = response.json()
+        if result.get("project_id") != expected_project:
+            raise RuntimeError("ERICA returned a project scope mismatch.")
+        return result
+
     return mcp
 
 
