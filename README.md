@@ -12,48 +12,31 @@ If you are an AI model or coding agent given this repository, read [AGENTS.md](A
 
 Never ask the user to paste a vault password, API key, or bearer token into ordinary model chat. Public repository access does not authenticate a user or transfer private memory.
 
-## Architecture
-
-| Module | Responsibility |
-|---|---|
-| CORE | Identity, principles, operating rules, continuity |
-| VAULT | Authentication and encrypted private data |
-| MEMORY | Conversation archive, profile, timeline, retrieval, corrections |
-| ENGINE | Model adapters, orchestration, planning, tool routing, verification |
-| RESEARCH | Approved research sources and source verification |
-| EMOTIONAL INTELLIGENCE | Cautious, probabilistic communication adaptation |
-| ADAPTIVE UNDERSTANDING | User-controlled learning and evolving context |
-| AUTONOMY | Persistent workers, scheduler, durable tasks, return briefings |
-| HEALTH | Consent-based personal health information |
-| BRIDGE | Authorized device, API, software, and sensor integrations |
-| DEPLOYMENT | Authorized startup, shutdown, and cleanup |
-
 ## Implemented local foundation
 
 - Password-derived scrypt key and AES-256-GCM encrypted vault.
 - Encrypted SQLite memory with save, search, correction, and deletion.
 - Local CLI and authenticated sessions.
 - OpenAI-compatible Chat Completions adapter.
-- Assistant orchestration that injects identity and retrieved memory into model requests.
+- Assistant orchestration with identity and retrieved memory context.
 - Encrypted local archive of user and assistant turns.
-- Interactive `erica chat` command.
 
 ## Remote handoff — prototype branch
 
 The `feature/scoped-ai-handoff` branch adds a prototype remote-session flow:
-
 - Dedicated browser login against the local encrypted vault.
 - One-use pairing code for one named client and one exact project ID.
 - Short-lived bearer token issued after code exchange.
 - Server-enforced project scope on memory reads and writes.
-- Owner view of connected clients and individual revocation.
-- Owner lock revokes all paired clients and pending codes.
+- Owner view of connected clients and individual revocation; owner lock revokes all paired clients.
+- Optional MCP adapter for compatible AI clients, with connection verification and project-only tools.
+- Pairing helper stores the scoped client token in the device's OS keychain.
 
-The branch includes automated tests for authentication, project isolation, one-time code use, revocation, and HTTP restrictions. Check the exact GitHub Actions run for the branch before treating the tests as passed.
+The branch includes automated tests for authentication, project isolation, one-time code use, revocation, and HTTP restrictions. Check the exact GitHub Actions run before treating the tests as passed.
 
 **This is not yet a production deployment.** Sessions and pairing grants are process-local; restart revokes them. Run one worker only. Remote access requires a trusted HTTPS reverse proxy. The service has not been deployed, security-audited, or tested with a live external AI client. See [REMOTE_AUTH.md](REMOTE_AUTH.md).
 
-## Quick start: local foundation
+## Local setup
 
 Requires Python 3.10+.
 
@@ -66,17 +49,12 @@ python -m pip install -e .
 erica --data ~/.erica init
 ```
 
-On Windows PowerShell, activate with:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
+On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 
 ### Connect a model locally
 
-Set these variables in your local terminal. Never commit an API key or paste it into repository files.
+Set these variables in your terminal; never commit an API key.
 
-macOS/Linux:
 ```bash
 export ERICA_MODEL_API_KEY="your-provider-api-key"
 export ERICA_MODEL_NAME="gpt-4.1-mini"
@@ -84,63 +62,53 @@ export ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
 erica --data ~/.erica chat
 ```
 
-Windows PowerShell:
-```powershell
-$env:ERICA_MODEL_API_KEY="your-provider-api-key"
-$env:ERICA_MODEL_NAME="gpt-4.1-mini"
-$env:ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
-erica --data $HOME/.erica chat
-```
-
-The adapter accepts providers implementing the compatible `/chat/completions` request and response format. Provider availability, model names, API access, and billing are controlled by the provider.
-
-## Run the remote service locally
-
-Install the optional server dependencies and run the service against the same vault directory:
+## Run the remote service (development only)
 
 ```bash
 python -m pip install -e ".[server]"
 ERICA_DATA_DIR="$HOME/.erica" erica-server
 ```
 
-Open `http://127.0.0.1:8765` on the same machine for local development. Do not expose port 8765 directly to the internet. For remote use, bind only to loopback and put a trusted HTTPS reverse proxy in front of it. Follow [REMOTE_AUTH.md](REMOTE_AUTH.md).
+Open `http://127.0.0.1:8765` locally. Do not expose port 8765 directly to the internet. Remote use requires a trusted HTTPS reverse proxy.
 
-## Memory commands
+## Pair a compatible AI client
+
+On the device running the AI client:
 
 ```bash
-erica --data ~/.erica remember --category project
-erica --data ~/.erica recall "project"
-erica --data ~/.erica status
+python -m pip install -e ".[client]"
+export ERICA_SERVER_URL="https://your-erica-host.example"
+erica-pair
 ```
 
-Conversation turns are archived in the encrypted local memory database while chat is running. The model provider receives the current message and selected memory context over HTTPS. Check the provider's data-handling terms before sending sensitive information.
+Enter the one-time code at the hidden terminal prompt. The scoped token is saved to the OS keychain. Configure the AI application's MCP integration to launch `erica-mcp` with these environment variables:
+- `ERICA_SERVER_URL`: trusted ERICA HTTPS URL.
+- `ERICA_EXPECTED_PROJECT_ID`: exact project ID approved by the owner.
+
+The adapter verifies the session and scope before exposing tools. It provides only project status/search/save tools. A compatible AI application must support local MCP servers and environment configuration. The repository link alone does not add an integration to an AI product.
 
 ## Tests
 
 ```bash
-python -m pip install -e ".[server]"
+python -m pip install -e ".[server,client]"
 python -m unittest discover -s tests -v
 ```
 
-A test file being present does not mean tests have passed; check the repository's Actions results for verified runs.
+A test file being present does not mean tests have passed; check GitHub Actions.
 
 ## Still not implemented
 
 - Production hosting, trusted DNS/TLS setup, and live remote deployment.
-- A platform-specific MCP/connector integration for arbitrary AI chat products.
+- Live test with an external AI application using the MCP adapter.
 - Durable multi-device synchronization and durable grant storage.
 - Model-controlled GitHub/device tool execution.
 - Persistent background workers, task scheduling, and return briefings.
 - Automatic tone/personality learning.
 - Health, browser, device, or external account integrations.
-- Production-grade persistent rate limiting, multi-worker session storage, deployment automation, and formal security review.
+- Production-grade persistent rate limiting, multi-worker session storage, and formal security review.
 
-A persistent agent needs a continuously running, authorized runtime. GitHub stores code and records but does not itself keep an AI agent working after a chat session ends.
+GitHub stores code and records; it does not itself keep an AI agent working after a chat ends.
 
 ## Security
 
-Keep the vault directory outside Git. Never commit passwords, API keys, tokens, private keys, recovery codes, plaintext conversations, or health data. The local vault and initial remote service are development foundations, not formally audited production security systems. Python cannot guarantee complete zeroization of in-memory key material.
-
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md). A phase is complete only when its implementation exists, tests pass, permissions and security are reviewed, and actual runtime behavior is verified.
+Keep the vault directory outside Git. Never commit passwords, API keys, tokens, private keys, recovery codes, plaintext conversations, or health data. The local vault and remote service are development foundations, not formally audited production security systems.
