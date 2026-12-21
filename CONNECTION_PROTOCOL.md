@@ -24,7 +24,7 @@ The `feature/scoped-ai-handoff` branch provides a prototype flow:
 7. The adapter verifies `GET /v1/session` before exposing tools. It requires `authenticated=true`, `access="project"`, and an exact `project_id` match.
 8. Only after that verification may the client report Connected.
 
-The MCP adapter exposes only project status, project-memory search, and project-memory save. Server-side authorization enforces the project boundary on every memory request. A client cannot create pairings or manage other clients.
+The MCP adapter exposes only project status, project-memory search/save, and version-preserving project-memory correction. Server-side authorization enforces the project boundary on every memory request. A client cannot create pairings or manage other clients.
 
 ## Phase D — Revocation and expiry
 
