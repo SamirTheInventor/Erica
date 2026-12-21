@@ -42,6 +42,13 @@ class MemoryStore:
             except OSError:
                 pass
 
+    def _encode(self, record_id: str, payload: dict[str, Any]) -> tuple[bytes, bytes]:
+        aad = _AAD_PREFIX + record_id.encode("ascii")
+        return self._vault.encrypt(
+            json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            associated_data=aad,
+        )
+
     def add(
         self,
         content: str,
@@ -64,11 +71,7 @@ class MemoryStore:
             "confidence": confidence,
             "sensitivity": sensitivity,
         }
-        aad = _AAD_PREFIX + record_id.encode("ascii")
-        nonce, ciphertext = self._vault.encrypt(
-            json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            associated_data=aad,
-        )
+        nonce, ciphertext = self._encode(record_id, payload)
         with self._db:
             self._db.execute(
                 "INSERT INTO memories(id, created_at, nonce, ciphertext) VALUES (?, ?, ?, ?)",
@@ -82,6 +85,61 @@ class MemoryStore:
         raw = self._vault.decrypt(nonce, ciphertext, associated_data=aad)
         payload = json.loads(raw.decode("utf-8"))
         return {"id": record_id, "created_at": created_at, **payload}
+
+    def get(self, record_id: str) -> dict[str, Any] | None:
+        row = self._db.execute(
+            "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
+            (record_id,),
+        ).fetchone()
+        return self._decode(row) if row else None
+
+    def update(
+        self,
+        record_id: str,
+        *,
+        content: str | None = None,
+        category: str | None = None,
+        source: str | None = None,
+        confidence: float | None = None,
+        sensitivity: str | None = None,
+    ) -> bool:
+        row = self._db.execute(
+            "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
+            (record_id,),
+        ).fetchone()
+        if row is None:
+            return False
+        current = self._decode(row)
+        if content is not None:
+            if not content.strip():
+                raise ValueError("Memory content cannot be empty.")
+            current["content"] = content
+        if category is not None:
+            current["category"] = category
+        if source is not None:
+            current["source"] = source
+        if confidence is not None:
+            if not 0.0 <= confidence <= 1.0:
+                raise ValueError("Confidence must be between 0 and 1.")
+            current["confidence"] = confidence
+        if sensitivity is not None:
+            current["sensitivity"] = sensitivity
+        payload = {
+            key: current[key]
+            for key in ("content", "category", "source", "confidence", "sensitivity")
+        }
+        nonce, ciphertext = self._encode(record_id, payload)
+        with self._db:
+            self._db.execute(
+                "UPDATE memories SET nonce = ?, ciphertext = ? WHERE id = ?",
+                (nonce, ciphertext, record_id),
+            )
+        return True
+
+    def delete(self, record_id: str) -> bool:
+        with self._db:
+            cursor = self._db.execute("DELETE FROM memories WHERE id = ?", (record_id,))
+        return cursor.rowcount > 0
 
     def list(self, *, category: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
         rows: Iterable[tuple[Any, ...]] = self._db.execute(
