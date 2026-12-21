@@ -4,17 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "erica-personal-ai"
-version = "0.2.0"
+version = "0.3.0"
 description = "Model-connected personal intelligence bridge with encrypted persistent memory"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["cryptography>=42.0"]
 
+[project.optional-dependencies]
+server = ["fastapi>=0.110", "uvicorn>=0.27"]
+
 [project.scripts]
 erica = "erica.cli:main"
+erica-server = "erica.server:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+erica = ["web/*.html", "web/*.js", "web/*.css"]
