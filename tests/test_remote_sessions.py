@@ -87,6 +87,27 @@ class RemoteSessionTests(unittest.TestCase):
         )
         self.assertEqual(saved.status_code, 201)
         self.assertEqual(saved.json()["project_id"], "atlas")
+
+        corrected = self.client.post(
+            f"/v1/memory/{saved.json()['id']}/correct",
+            headers=client_headers,
+            json={"content": "Atlas final decision after review"},
+        )
+        self.assertEqual(corrected.status_code, 201)
+        current = self.client.get(
+            "/v1/memory?query=Atlas%20final",
+            headers=client_headers,
+        ).json()["items"]
+        self.assertEqual(len(current), 1)
+        self.assertEqual(current[0]["content"], "Atlas final decision after review")
+        history = self.client.get(
+            "/v1/memory?query=Atlas%20corrected&include_superseded=true",
+            headers=client_headers,
+        ).json()["items"]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["status"], "superseded")
+        self.assertEqual(history[0]["superseded_by"], corrected.json()["current_id"])
+
         self.assertEqual(
             self.client.post("/v1/pairings/exchange", json={"code": code}).status_code,
             401,
