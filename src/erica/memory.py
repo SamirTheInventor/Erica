@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,7 +27,10 @@ class MemoryStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         existed = self.path.exists()
         self._vault = vault
-        self._db = sqlite3.connect(self.path)
+        self._lock = threading.RLock()
+        # A remote session can authenticate in one request thread and use the
+        # same unlocked store in another. Serialize access through this lock.
+        self._db = sqlite3.connect(self.path, check_same_thread=False)
         self._db.execute("""
             CREATE TABLE IF NOT EXISTS memories (
                 id TEXT PRIMARY KEY,
@@ -74,7 +78,7 @@ class MemoryStore:
             "project_id": project_id,
         }
         nonce, ciphertext = self._encode(record_id, payload)
-        with self._db:
+        with self._lock, self._db:
             self._db.execute(
                 "INSERT INTO memories(id, created_at, nonce, ciphertext) VALUES (?, ?, ?, ?)",
                 (record_id, created_at, nonce, ciphertext),
@@ -90,11 +94,12 @@ class MemoryStore:
         return {"id": record_id, "created_at": created_at, **payload}
 
     def get(self, record_id: str) -> dict[str, Any] | None:
-        row = self._db.execute(
-            "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
-            (record_id,),
-        ).fetchone()
-        return self._decode(row) if row else None
+        with self._lock:
+            row = self._db.execute(
+                "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
+                (record_id,),
+            ).fetchone()
+            return self._decode(row) if row else None
 
     def update(
         self,
@@ -107,45 +112,46 @@ class MemoryStore:
         sensitivity: str | None = None,
         project_id: str | None = None,
     ) -> bool:
-        row = self._db.execute(
-            "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
-            (record_id,),
-        ).fetchone()
-        if row is None:
-            return False
-        current = self._decode(row)
-        if content is not None:
-            if not content.strip():
-                raise ValueError("Memory content cannot be empty.")
-            current["content"] = content
-        if category is not None:
-            current["category"] = category
-        if source is not None:
-            current["source"] = source
-        if confidence is not None:
-            if not 0.0 <= confidence <= 1.0:
-                raise ValueError("Confidence must be between 0 and 1.")
-            current["confidence"] = confidence
-        if sensitivity is not None:
-            current["sensitivity"] = sensitivity
-        if project_id is not None:
-            current["project_id"] = project_id
-        payload = {
-            key: current[key]
-            for key in ("content", "category", "source", "confidence", "sensitivity", "project_id")
-        }
-        nonce, ciphertext = self._encode(record_id, payload)
-        with self._db:
-            self._db.execute(
-                "UPDATE memories SET nonce = ?, ciphertext = ? WHERE id = ?",
-                (nonce, ciphertext, record_id),
-            )
-        return True
+        with self._lock:
+            row = self._db.execute(
+                "SELECT id, created_at, nonce, ciphertext FROM memories WHERE id = ?",
+                (record_id,),
+            ).fetchone()
+            if row is None:
+                return False
+            current = self._decode(row)
+            if content is not None:
+                if not content.strip():
+                    raise ValueError("Memory content cannot be empty.")
+                current["content"] = content
+            if category is not None:
+                current["category"] = category
+            if source is not None:
+                current["source"] = source
+            if confidence is not None:
+                if not 0.0 <= confidence <= 1.0:
+                    raise ValueError("Confidence must be between 0 and 1.")
+                current["confidence"] = confidence
+            if sensitivity is not None:
+                current["sensitivity"] = sensitivity
+            if project_id is not None:
+                current["project_id"] = project_id
+            payload = {
+                key: current[key]
+                for key in ("content", "category", "source", "confidence", "sensitivity", "project_id")
+            }
+            nonce, ciphertext = self._encode(record_id, payload)
+            with self._db:
+                self._db.execute(
+                    "UPDATE memories SET nonce = ?, ciphertext = ? WHERE id = ?",
+                    (nonce, ciphertext, record_id),
+                )
+            return True
 
     def delete(self, record_id: str) -> bool:
-        with self._db:
+        with self._lock, self._db:
             cursor = self._db.execute("DELETE FROM memories WHERE id = ?", (record_id,))
-        return cursor.rowcount > 0
+            return cursor.rowcount > 0
 
     def list(
         self,
@@ -154,15 +160,16 @@ class MemoryStore:
         limit: int = 100,
         project_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        rows: Iterable[tuple[Any, ...]] = self._db.execute(
-            "SELECT id, created_at, nonce, ciphertext FROM memories ORDER BY created_at DESC"
-        ).fetchall()
-        results = [self._decode(row) for row in rows]
-        if category:
-            results = [item for item in results if item["category"] == category]
-        if project_id is not None:
-            results = [item for item in results if item.get("project_id") == project_id]
-        return results[:max(0, limit)]
+        with self._lock:
+            rows: Iterable[tuple[Any, ...]] = self._db.execute(
+                "SELECT id, created_at, nonce, ciphertext FROM memories ORDER BY created_at DESC"
+            ).fetchall()
+            results = [self._decode(row) for row in rows]
+            if category:
+                results = [item for item in results if item["category"] == category]
+            if project_id is not None:
+                results = [item for item in results if item.get("project_id") == project_id]
+            return results[:max(0, limit)]
 
     def search(
         self,
@@ -181,7 +188,8 @@ class MemoryStore:
         return matches[:max(0, limit)]
 
     def close(self) -> None:
-        self._db.close()
+        with self._lock:
+            self._db.close()
 
     def __enter__(self) -> "MemoryStore":
         return self
