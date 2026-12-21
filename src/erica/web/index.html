@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERICA Secure Session</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">PRIVATE ACCESS</p><h1>ERICA</h1><p>Secure session</p></header>
+    <section id="login-panel" class="panel">
+      <h2>Unlock your ERICA session</h2>
+      <p>Your vault password is sent only to this ERICA service over HTTPS. Never enter it into an AI chat.</p>
+      <form id="login-form">
+        <label for="password">Vault password</label>
+        <input id="password" name="password" type="password" minlength="12" autocomplete="current-password" required>
+        <button type="submit">Authenticate</button>
+      </form>
+    </section>
+    <section id="session-panel" class="panel" hidden>
+      <div class="session-heading"><div><p class="eyebrow">SESSION VERIFIED</p><h2>Welcome back.</h2></div><button id="logout" class="secondary">Lock</button></div>
+      <p id="session-status"></p>
+      <form id="memory-form">
+        <label for="memory">Save a memory</label>
+        <textarea id="memory" maxlength="20000" required></textarea>
+        <label for="category">Category</label>
+        <input id="category" value="general" maxlength="80" required>
+        <button type="submit">Save memory</button>
+      </form>
+      <div class="memory-heading"><h3>Recent memories</h3><button id="refresh" class="secondary">Refresh</button></div>
+      <ul id="memories"></ul>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <footer>Private memory stays encrypted at rest. Lock the session when finished.</footer>
+  </main>
+</body>
+</html>
