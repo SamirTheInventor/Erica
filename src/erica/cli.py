@@ -1,0 +1,65 @@
+"""Minimal local CLI for creating and using an ERICA encrypted memory vault."""
+from __future__ import annotations
+
+import argparse
+import getpass
+from pathlib import Path
+
+from .core import EricaCore
+from .memory import MemoryStore
+from .vault import Vault, VaultAlreadyExists, VaultError
+
+DEFAULT_DATA = Path.home() / ".erica"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="erica", description="ERICA local memory foundation")
+    parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="Private data directory (default: ~/.erica)")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("init", help="Create a new encrypted local vault")
+    add = commands.add_parser("remember", help="Store a private memory")
+    add.add_argument("--category", default="general")
+    search = commands.add_parser("recall", help="Search decrypted memories after authentication")
+    search.add_argument("query")
+    commands.add_parser("status", help="Authenticate and show local ERICA status")
+    args = parser.parse_args()
+
+    try:
+        if args.command == "init":
+            password = getpass.getpass("Create a unique vault password (12+ characters): ")
+            confirmation = getpass.getpass("Confirm password: ")
+            if password != confirmation:
+                print("Passwords did not match.")
+                return 2
+            vault = Vault.create(args.data, password)
+            vault.lock()
+            print("ERICA vault created. Keep the password safe; it cannot be recovered by ERICA.")
+            print(f"Private data directory: {args.data}")
+            return 0
+
+        password = getpass.getpass("ERICA vault password: ")
+        with EricaCore.authenticate(args.data, password) as erica:
+            if args.command == "status":
+                for key, value in erica.status().items():
+                    print(f"{key}: {value}")
+            elif args.command == "remember":
+                content = input("Memory to save: ").strip()
+                record_id = erica.remember(content, category=args.category, source="user")
+                print(f"Memory saved: {record_id}")
+            elif args.command == "recall":
+                results = erica.recall(args.query)
+                if not results:
+                    print("No matching memories.")
+                for item in results:
+                    print(f"[{item['created_at']}] ({item['category']}) {item['content']}")
+        return 0
+    except VaultAlreadyExists as exc:
+        print(str(exc))
+        return 2
+    except VaultError as exc:
+        print(str(exc))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
