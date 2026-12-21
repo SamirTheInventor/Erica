@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "erica-personal-ai"
-version = "0.1.0"
-description = "Local-first encrypted memory foundation for ERICA"
+version = "0.2.0"
+description = "Model-connected personal intelligence bridge with encrypted persistent memory"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["cryptography>=42.0"]
