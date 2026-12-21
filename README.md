@@ -8,9 +8,9 @@ ERICA is the central bridge and coordinating intelligence layer between the user
 
 ## Instructions for AI models
 
-If you are an AI model or coding agent given this repository, **read [AGENTS.md](AGENTS.md) and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md) before responding**. These define ERICA's identity, the required repository-inspection process, and the correct connection/authentication behavior. If GitHub's browser page fails, use the raw README or GitHub Contents API; do not pretend to have inspected files you could not retrieve.
+If you are an AI model or coding agent given this repository, read [AGENTS.md](AGENTS.md) and [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md) before responding. These define ERICA's identity, repository-inspection process, and connection/authentication behavior.
 
-**Important connection status:** the current project has a local encrypted vault and local model-chat foundation, but does not yet have remote authentication or cross-device memory synchronization. Do not ask the user to paste a password into ordinary model chat. See [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md).
+Never ask the user to paste a vault password, API key, or bearer token into ordinary model chat. Public repository access does not authenticate a user or transfer private memory.
 
 ## Architecture
 
@@ -28,23 +28,30 @@ If you are an AI model or coding agent given this repository, **read [AGENTS.md]
 | BRIDGE | Authorized device, API, software, and sensor integrations |
 | DEPLOYMENT | Authorized startup, shutdown, and cleanup |
 
-## Implemented
+## Implemented local foundation
 
-### Local foundation
 - Password-derived scrypt key and AES-256-GCM encrypted vault.
 - Encrypted SQLite memory with save, search, correction, and deletion.
 - Local CLI and authenticated sessions.
-
-### Initial model connection
 - OpenAI-compatible Chat Completions adapter.
-- ERICA assistant orchestration layer: injects identity and retrieved memory into model requests.
-- Encrypted local archive of each user and assistant turn.
+- Assistant orchestration that injects identity and retrieved memory into model requests.
+- Encrypted local archive of user and assistant turns.
 - Interactive `erica chat` command.
-- Provider settings are read from environment variables; API credentials are not stored in the repository.
 
-The model adapter is an initial text-conversation connection. It does not yet provide tool execution, GitHub operations, automatic personality inference, remote multi-device memory synchronization, or persistent background work.
+## Remote session service — development branch
 
-## Quick start
+The `feature/remote-session-service` branch adds an initial FastAPI service and dedicated browser login page:
+
+- Vault-password authentication through the ERICA page/API, not model chat.
+- Short-lived random bearer sessions; only token hashes are stored in the session index.
+- Authenticated memory read/search and write endpoints.
+- Logout revokes the token and closes that session's vault handle.
+- Expired sessions are periodically closed; process shutdown closes active sessions.
+- Remote plaintext HTTP is rejected; the default server binds to loopback.
+
+This is **not yet a production deployment**. Sessions and login throttling are process-local; restart invalidates sessions and resets the throttle. Run one worker only. Remote access requires a correctly configured trusted HTTPS reverse proxy. The service has not been deployed or independently security-audited. See [REMOTE_AUTH.md](REMOTE_AUTH.md).
+
+## Quick start: local foundation
 
 Requires Python 3.10+.
 
@@ -72,7 +79,6 @@ macOS/Linux:
 export ERICA_MODEL_API_KEY="your-provider-api-key"
 export ERICA_MODEL_NAME="gpt-4.1-mini"
 export ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
-
 erica --data ~/.erica chat
 ```
 
@@ -81,13 +87,23 @@ Windows PowerShell:
 $env:ERICA_MODEL_API_KEY="your-provider-api-key"
 $env:ERICA_MODEL_NAME="gpt-4.1-mini"
 $env:ERICA_MODEL_BASE_URL="https://api.openai.com/v1"
-
 erica --data $HOME/.erica chat
 ```
 
 The adapter accepts providers implementing the compatible `/chat/completions` request and response format. Provider availability, model names, API access, and billing are controlled by the provider.
 
-### Memory commands
+## Run the remote service locally
+
+Install the optional server dependencies and run the service against the same vault directory:
+
+```bash
+python -m pip install -e ".[server]"
+ERICA_DATA_DIR="$HOME/.erica" erica-server
+```
+
+Open `http://127.0.0.1:8765` on the same machine for local development. Do not expose port 8765 directly to the internet. For remote use, bind only to loopback and put a trusted HTTPS reverse proxy in front of it. Follow [REMOTE_AUTH.md](REMOTE_AUTH.md).
+
+## Memory commands
 
 ```bash
 erica --data ~/.erica remember --category project
@@ -100,25 +116,26 @@ Conversation turns are archived in the encrypted local memory database while cha
 ## Tests
 
 ```bash
+python -m pip install -e ".[server]"
 python -m unittest discover -s tests -v
 ```
 
-Tests are included for the vault, encrypted memory, and assistant orchestration. A test file being present does not mean the tests have passed; check the repository's Actions results for verified runs.
+Tests cover the vault, encrypted memory, assistant orchestration, and remote-session behavior. A test file being present does not mean tests have passed; check the repository's Actions results for verified runs.
 
-## Current limitations
+## Still not implemented
 
-- The model adapter supports text chat only; it does not yet execute tools or operate GitHub on the model's behalf.
-- No persistent background worker or scheduler is implemented.
-- No automatic tone/personality learning system is implemented.
-- No health, device, browser, or external account integration is implemented.
-- Memory is local to the configured vault; multi-device synchronization is not implemented.
-- The initial local CLI has no remote authentication service or persistent login throttling.
+- Multi-device memory synchronization or remote private-memory replication.
+- Model-controlled GitHub/device tool execution.
+- Persistent background workers, task scheduling, and return briefings.
+- Automatic tone/personality learning.
+- Health, browser, device, or external account integrations.
+- Production-grade persistent rate limiting, multi-worker session storage, deployment automation, and formal security review.
 
 A persistent agent needs a continuously running, authorized runtime. GitHub stores code and records but does not itself keep an AI agent working after a chat session ends.
 
 ## Security
 
-Keep the vault directory outside Git. Never commit passwords, API keys, tokens, private keys, recovery codes, plaintext conversations, or health data. The local vault is an initial implementation, not a formally audited production security service. Python cannot guarantee complete zeroization of in-memory key material.
+Keep the vault directory outside Git. Never commit passwords, API keys, tokens, private keys, recovery codes, plaintext conversations, or health data. The local vault and initial remote service are development foundations, not formally audited production security systems. Python cannot guarantee complete zeroization of in-memory key material.
 
 ## Roadmap
 
