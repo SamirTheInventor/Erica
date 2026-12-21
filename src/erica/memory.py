@@ -62,6 +62,8 @@ class MemoryStore:
         confidence: float = 1.0,
         sensitivity: str = "normal",
         project_id: str | None = None,
+        status: str = "current",
+        superseded_by: str | None = None,
     ) -> str:
         if not content.strip():
             raise ValueError("Memory content cannot be empty.")
@@ -76,6 +78,8 @@ class MemoryStore:
             "confidence": confidence,
             "sensitivity": sensitivity,
             "project_id": project_id,
+            "status": status,
+            "superseded_by": superseded_by,
         }
         nonce, ciphertext = self._encode(record_id, payload)
         with self._lock, self._db:
@@ -91,6 +95,8 @@ class MemoryStore:
         raw = self._vault.decrypt(nonce, ciphertext, associated_data=aad)
         payload = json.loads(raw.decode("utf-8"))
         payload.setdefault("project_id", None)
+        payload.setdefault("status", "current")
+        payload.setdefault("superseded_by", None)
         return {"id": record_id, "created_at": created_at, **payload}
 
     def get(self, record_id: str) -> dict[str, Any] | None:
@@ -111,6 +117,8 @@ class MemoryStore:
         confidence: float | None = None,
         sensitivity: str | None = None,
         project_id: str | None = None,
+        status: str | None = None,
+        superseded_by: str | None = None,
     ) -> bool:
         with self._lock:
             row = self._db.execute(
@@ -136,9 +144,14 @@ class MemoryStore:
                 current["sensitivity"] = sensitivity
             if project_id is not None:
                 current["project_id"] = project_id
+            if status is not None:
+                current["status"] = status
+            if superseded_by is not None:
+                current["superseded_by"] = superseded_by
             payload = {
                 key: current[key]
-                for key in ("content", "category", "source", "confidence", "sensitivity", "project_id")
+                for key in ("content", "category", "source", "confidence", "sensitivity",
+                            "project_id", "status", "superseded_by")
             }
             nonce, ciphertext = self._encode(record_id, payload)
             with self._db:
@@ -159,6 +172,7 @@ class MemoryStore:
         category: str | None = None,
         limit: int = 100,
         project_id: str | None = None,
+        include_superseded: bool = True,
     ) -> list[dict[str, Any]]:
         with self._lock:
             rows: Iterable[tuple[Any, ...]] = self._db.execute(
@@ -169,6 +183,8 @@ class MemoryStore:
                 results = [item for item in results if item["category"] == category]
             if project_id is not None:
                 results = [item for item in results if item.get("project_id") == project_id]
+            if not include_superseded:
+                results = [item for item in results if item.get("status") != "superseded"]
             return results[:max(0, limit)]
 
     def search(
@@ -177,12 +193,14 @@ class MemoryStore:
         *,
         limit: int = 20,
         project_id: str | None = None,
+        include_superseded: bool = False,
     ) -> list[dict[str, Any]]:
         needle = query.casefold().strip()
         if not needle:
             return []
         matches = [
-            item for item in self.list(limit=10000, project_id=project_id)
+            item for item in self.list(limit=10000, project_id=project_id,
+                                       include_superseded=include_superseded)
             if needle in item["content"].casefold()
         ]
         return matches[:max(0, limit)]
