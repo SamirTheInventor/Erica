@@ -73,9 +73,11 @@ Open `http://127.0.0.1:8765` locally. Do not expose port 8765 directly to the in
 
 ## Pair a compatible AI client
 
-On the device running the AI client:
+On the device running the AI client, clone the handoff branch and install its client adapter:
 
 ```bash
+git clone --branch feature/scoped-ai-handoff https://github.com/SamirTheInventor/Erica.git
+cd Erica
 python -m pip install -e ".[client]"
 export ERICA_SERVER_URL="https://your-erica-host.example"
 erica-pair
