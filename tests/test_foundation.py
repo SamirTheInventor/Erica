@@ -28,7 +28,7 @@ class EricaFoundationTests(unittest.TestCase):
         with self.assertRaises(VaultAlreadyExists):
             Vault.create(self.root, "another-secure-password")
 
-    def test_memory_round_trip_and_search(self):
+    def test_memory_round_trip_search_correction_and_deletion(self):
         vault = Vault.create(self.root, "correct-horse-battery-staple")
         with EricaCore(self.root, vault) as erica:
             record_id = erica.remember(
@@ -39,6 +39,11 @@ class EricaFoundationTests(unittest.TestCase):
             self.assertEqual(len(results), 1)
             self.assertEqual(results[0]["id"], record_id)
             self.assertEqual(results[0]["category"], "project")
+            self.assertTrue(erica.correct(record_id, "ERICA has a persistent memory foundation."))
+            self.assertEqual(len(erica.recall("developing")), 0)
+            self.assertEqual(len(erica.recall("persistent memory")), 1)
+            self.assertTrue(erica.forget(record_id))
+            self.assertEqual(erica.recall("persistent memory"), [])
 
     def test_memory_database_does_not_contain_plaintext(self):
         vault = Vault.create(self.root, "correct-horse-battery-staple")
