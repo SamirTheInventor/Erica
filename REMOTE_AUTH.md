@@ -7,7 +7,7 @@ This is a development API and optional MCP client adapter, not a hosted ERICA in
 1. Start the service on a trusted host behind a correctly configured HTTPS reverse proxy.
 2. Open the ERICA page at the trusted HTTPS address and enter the vault password there, never in model chat.
 3. Enter the exact project ID and client label; create a one-use pairing code.
-4. On the second device, install `python -m pip install -e ".[client]"`.
+4. On the second device, clone the `feature/scoped-ai-handoff` branch and install `python -m pip install -e ".[client]"`.
 5. Set `ERICA_SERVER_URL` to the trusted HTTPS address and run `erica-pair`. Enter the one-time code at the hidden terminal prompt. The scoped token is stored in the device OS keychain.
 6. Configure the AI application's MCP client to launch `erica-mcp`, with `ERICA_SERVER_URL` and `ERICA_EXPECTED_PROJECT_ID` in its environment.
 7. The adapter verifies the session and exact project scope before exposing tools.
