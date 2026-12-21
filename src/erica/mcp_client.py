@@ -16,7 +16,7 @@ def _configuration() -> tuple[str, str, str]:
     if not base_url or not expected_project:
         raise SystemExit("Set ERICA_SERVER_URL and ERICA_EXPECTED_PROJECT_ID in the MCP client configuration.")
     if not token:
-        token = keyring.get_password("ERICA", base_url) or ""
+        token = keyring.get_password("ERICA", f"{base_url}|{expected_project}") or ""
     if not token:
         raise SystemExit("No ERICA client token found. Run erica-pair on this device first.")
     return base_url, expected_project, token
@@ -78,7 +78,7 @@ def main() -> None:
     expected_project = os.environ.get("ERICA_EXPECTED_PROJECT_ID", "")
     token = os.environ.get("ERICA_SESSION_TOKEN", "")
     if not token and base_url:
-        token = keyring.get_password("ERICA", base_url) or ""
+        token = keyring.get_password("ERICA", f"{base_url}|{expected_project}") or ""
     if not base_url or not expected_project or not token:
         raise SystemExit("Set ERICA_SERVER_URL and ERICA_EXPECTED_PROJECT_ID; run erica-pair first.")
     create_mcp_client(base_url, expected_project, token).run(transport="stdio")
