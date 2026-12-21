@@ -6,7 +6,6 @@ import getpass
 from pathlib import Path
 
 from .core import EricaCore
-from .memory import MemoryStore
 from .vault import Vault, VaultAlreadyExists, VaultError
 
 DEFAULT_DATA = Path.home() / ".erica"
@@ -21,6 +20,10 @@ def main() -> int:
     add.add_argument("--category", default="general")
     search = commands.add_parser("recall", help="Search decrypted memories after authentication")
     search.add_argument("query")
+    forget = commands.add_parser("forget", help="Permanently delete one memory record")
+    forget.add_argument("record_id")
+    correct = commands.add_parser("correct", help="Replace the content of one memory record")
+    correct.add_argument("record_id")
     commands.add_parser("status", help="Authenticate and show local ERICA status")
     args = parser.parse_args()
 
@@ -52,6 +55,11 @@ def main() -> int:
                     print("No matching memories.")
                 for item in results:
                     print(f"[{item['created_at']}] ({item['category']}) {item['content']}")
+            elif args.command == "forget":
+                print("Memory deleted." if erica.forget(args.record_id) else "Memory not found.")
+            elif args.command == "correct":
+                content = input("Corrected memory text: ").strip()
+                print("Memory updated." if erica.correct(args.record_id, content) else "Memory not found.")
         return 0
     except VaultAlreadyExists as exc:
         print(str(exc))
