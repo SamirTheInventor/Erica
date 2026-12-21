@@ -59,6 +59,7 @@ byId("login-form").addEventListener("submit", async (event) => {
     token = result.access_token; sessionStorage.setItem(tokenKey, token);
     byId("password").value = ""; message("Authenticated."); await refreshSession();
   } catch (error) { message(error.message); }
+  finally { byId("password").value = ""; }
 });
 
 byId("memory-form").addEventListener("submit", async (event) => {
