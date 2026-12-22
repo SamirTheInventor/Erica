@@ -7,15 +7,23 @@ from pathlib import Path
 
 from .assistant import EricaAssistant
 from .core import EricaCore
+from .knowledge import EricaKnowledgeBase, KnowledgeBaseError
 from .provider import ModelConfig, ProviderError
 from .vault import Vault, VaultAlreadyExists, VaultError
 
 DEFAULT_DATA = Path.home() / ".erica"
+DEFAULT_KNOWLEDGE_BASE = Path(__file__).resolve().parents[2]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="erica", description="ERICA personal intelligence bridge")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="Private data directory (default: ~/.erica)")
+    parser.add_argument(
+        "--knowledge-base",
+        type=Path,
+        default=DEFAULT_KNOWLEDGE_BASE,
+        help="ERICA repository checkout containing the required Markdown files",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="Create a new encrypted local vault")
     add = commands.add_parser("remember", help="Store a private memory")
@@ -64,9 +72,12 @@ def main() -> int:
                 content = input("Corrected memory text: ").strip()
                 print("Memory updated." if erica.correct(args.record_id, content) else "Memory not found.")
             elif args.command == "chat":
+                # Validate the complete public ERICA bootstrap before contacting a model.
+                knowledge_base = EricaKnowledgeBase(args.knowledge_base)
                 config = ModelConfig.from_environment()
-                assistant = EricaAssistant(erica, config)
+                assistant = EricaAssistant(erica, config, knowledge_base=knowledge_base)
                 print(f"ERICA connected to model: {config.model}")
+                print(f"Loaded {len(knowledge_base.documents)} required ERICA reference files.")
                 print("Type /exit to end this session. Conversation turns are encrypted in local memory.")
                 while True:
                     try:
@@ -83,7 +94,7 @@ def main() -> int:
                         print(f"ERICA connection error: {exc}")
                 print("ERICA session ended.")
         return 0
-    except (VaultAlreadyExists, VaultError, ProviderError) as exc:
+    except (VaultAlreadyExists, VaultError, ProviderError, KnowledgeBaseError) as exc:
         print(str(exc))
         return 2
 
