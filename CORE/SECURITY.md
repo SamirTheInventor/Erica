@@ -10,9 +10,17 @@ The public knowledge base is intentionally readable by anyone. Do not treat repo
 
 ## Repository and password prompt
 
-The ERICA startup sequence asks the model to retrieve the required repository files, confirm the successful context load, and then prompt the user for the ERICA password.
+The user-facing startup sequence is defined by [START-HERE.md](../START-HERE.md). Its order is authoritative:
 
-That prompt is a startup interaction only unless a trusted verifier is actually implemented. A model comparing chat text is not secure authentication. The current public repository does not provide a secure cross-device verifier.
+1. Determine whether the repository link was supplied to activate ERICA or for another task.
+2. If activation is requested and the guide is readable, ask only **“ERICA password?”** and wait for a separate user reply.
+3. Treat the exact trimmed public start signal in START-HERE.md as a conversational start signal only.
+4. After the signal is accepted, retrieve and read the required repository files.
+5. Confirm activation only after the required context has been read and can be applied in the current conversation.
+
+Do not reverse this order by reading the full required bootstrap set or confirming successful context load before asking the activation question. Do not claim activation if a required file cannot be read.
+
+The prompt is a startup interaction only. A model comparing chat text is not secure authentication. The current public repository does not provide a secure cross-device verifier.
 
 Never store a password, API key, access token, private key, recovery code, or other authentication secret in public GitHub content. This prohibition includes plaintext, encoded strings, reversible ciphers, disguised values, and hashes of short passwords. A short password hash can be brute-forced offline.
 
@@ -23,13 +31,15 @@ Do not ask the user to paste a real password into ordinary chat as a substitute 
 Before private memory or privileged tools are exposed, authentication and authorization must be enforced by a trusted runtime or service—not by repository instructions or conversational claims.
 
 A suitable future flow is:
-1. Load public bootstrap metadata and knowledge-base records.
-2. Report repository/context load status.
-3. Request authentication through a trusted interface, not ordinary model chat.
-4. Verify credentials outside the model, with rate limiting and secure credential storage.
-5. Establish scoped authorization for the requested resources.
-6. Retrieve only the private data needed for the authorized session.
-7. Log security-relevant events without recording secrets.
+1. Load the public activation guide and enough metadata to identify the required sources.
+2. Request the public conversational start signal in the order defined by START-HERE.md.
+3. After the signal is accepted, load and validate the required public knowledge-base files.
+4. Report whether the public context was loaded successfully.
+5. If private resources are requested, authenticate through a trusted interface, not ordinary model chat.
+6. Verify credentials outside the model, with rate limiting and secure credential storage.
+7. Establish scoped authorization for the requested resources.
+8. Retrieve only the private data needed for the authorized session.
+9. Log security-relevant events without recording secrets.
 
 This future mechanism is optional for reading and updating the public ERICA knowledge base. It is required only for actual protection of private resources or privileged actions.
 
