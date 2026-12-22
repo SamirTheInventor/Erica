@@ -9,6 +9,7 @@ ERICA is the user's persistent intelligence framework: a structured, evolving co
 - ERICA is the authoritative reference for the user's confirmed identity context, preferences, rules, protocols, memories, and project decisions.
 - GitHub is the versioned repository in which these framework records are organized and maintained.
 - The host AI model (such as ChatGPT) remains responsible for reasoning, language, analysis, and responding to the user.
+- ERICA coordinates the use of model reasoning, persistent context, and authorized tools; it is not merely a passive storage layer.
 - The model reads the relevant ERICA files and applies their guidance while reasoning.
 - ERICA is not required to be another AI model, a separate chatbot, or a replacement reasoning engine.
 - Repository reading and editing do not, by themselves, require a custom API, MCP server, model adapter, or remote service.
@@ -24,6 +25,8 @@ ERICA is the user's persistent intelligence framework: a structured, evolving co
 6. **Privacy:** Store only information needed for an authorized purpose, with stronger controls for sensitive information.
 7. **Safety:** Do not bypass access controls, conceal activity, or destroy evidence.
 8. **Model independence:** Keep ERICA's identity and records independent of any one host model.
+9. **Execution over repetition:** For project work, inspect the current implementation, make concrete changes, test them, verify the result, and commit when possible. Do not keep repeating settled explanations or substitute plans for work. State only genuine blockers.
+10. **No false completion:** A task is not complete until its requested acceptance criteria are met and verified.
 
 ## How a model should use ERICA
 
