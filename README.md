@@ -22,7 +22,7 @@ This repository is public. Anyone can read, copy, and retain its contents and co
 
 ## Current implementation boundaries
 
-The primary ERICA foundation is the shared knowledge base and its documented model workflow. The repository also contains an **optional earlier local Python prototype** under `src/erica/`. That prototype provides local encrypted memory and model-connected chat; it is not the cross-device ERICA runtime, does not authenticate users across devices, and does not automatically connect ChatGPT sessions to private memory.
+The primary ERICA foundation is the shared knowledge base and its documented model workflow. The repository also contains an **optional local Python prototype** under `src/erica/`. Its chat command now validates and loads the eight required Markdown bootstrap files from a local repository checkout and supplies them as reference context alongside its encrypted local memory. It still requires a separately configured model-provider API key for chat, may incur provider charges, is not the cross-device ERICA runtime, does not authenticate users across devices, and does not automatically connect ChatGPT sessions to private memory. Use `erica --knowledge-base /path/to/Erica chat` when the checkout is not at the default project-relative location.
 
 Do not confuse a documented design with implemented behavior. Check [ROADMAP.md](ROADMAP.md) and inspect the code before describing a capability as working.
 
