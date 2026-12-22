@@ -4,22 +4,23 @@ ERICA's primary foundation is its persistent knowledge framework in GitHub: iden
 
 ## Phase 1 — Shared knowledge foundation
 
-- Organize global identity and operating rules.
-- Maintain clear security, privacy, and permission protocols.
-- Keep durable preferences and approved memories in the appropriate files.
-- Keep each project's decisions, requirements, and current status in its own documentation.
-- Establish reliable repository read, targeted-update, commit, and verification workflows.
-- Make the cross-device handoff instructions clear and consistent.
+- [x] Organize global identity and operating rules.
+- [x] Maintain clear security, privacy, and permission protocols.
+- [x] Keep durable preferences and approved memories in the appropriate files.
+- [x] Keep each project's decisions, requirements, and current status in its own documentation.
+- [x] Establish repository read, targeted-update, commit, and verification procedures.
+- [x] Establish a canonical, model-readable operating guide.
 
 ## Phase 2 — Consistent model startup and use
 
-- A new model session retrieves the current repository using the supplied link or supported GitHub access.
-- The model reads the required bootstrap files and relevant project/memory records.
-- After successful retrieval, it confirms the repository connection and then displays the requested password prompt.
-- The prompt is not secure authentication. No model may claim that a password was verified without a real trusted verifier.
-- Models distinguish confirmed facts, preferences, interpretations, and unknowns.
-- User corrections supersede older assumptions where appropriate.
-- Models update the correct files only when asked and verify each write.
+- [x] Define one canonical activation sequence in START-HERE.md.
+- [x] Require a separate user reply after the activation question.
+- [x] Distinguish the public start signal from real authentication and authorization.
+- [x] Define successful activation as confirmed retrieval and usable context—not software installation or background execution.
+- [x] Define continuous use, instruction precedence, and task interpretation.
+- [x] Define targeted memory updates, conflict handling, and read-back verification.
+- [ ] Test activation behavior across compatible AI models and chat environments.
+- [ ] Validate the guide against the current repository after future structural changes.
 
 ## Optional future capabilities
 
