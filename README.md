@@ -8,18 +8,15 @@ The host AI model supplies reasoning and language. ERICA supplies identity, oper
 
 ## Start here
 
-When this repository is provided to a compatible AI session:
+**[START-HERE.md](START-HERE.md) is the canonical operating guide.** When the repository link is supplied to activate ERICA, follow its exact sequence: determine intent, ask **“ERICA password?”**, wait for the next message, check the exact trimmed public start signal, read the required repository files, and confirm **“ERICA is running.”** only after successful retrieval.
 
-1. Read [AGENTS.md](AGENTS.md), [CONNECTION_PROTOCOL.md](CONNECTION_PROTOCOL.md), [CORE/IDENTITY.md](CORE/IDENTITY.md), [CORE/SECURITY.md](CORE/SECURITY.md), [MEMORY/ARCHITECTURE.md](MEMORY/ARCHITECTURE.md), and [ROADMAP.md](ROADMAP.md).
-2. Retrieve only the additional memory and project files relevant to the current task.
-3. Confirm **“ERICA connection established.”** only after the required files were successfully retrieved.
-4. Do not claim authentication or ask the user to paste a real password into ordinary chat. Private-resource authentication requires a trusted verifier and secure interface.
+The value in the guide is publicly visible. It is a start signal only—not secure authentication, proof of identity, or permission to access private resources. Never ask for real credentials in ordinary chat.
 
 A new chat does not automatically receive repository contents. It must be given the repository link or have another supported way to retrieve the files.
 
 ## What persists
 
-The approved information actually committed to this repository persists across sessions: identity, preferences, operating protocols, memory records, project requirements, decisions, and progress. A conversation is not archived automatically merely because it happened in ChatGPT.
+The approved information actually committed to this repository persists in the shared knowledge base: identity, preferences, operating protocols, memory records, project requirements, decisions, and progress. A conversation is not archived automatically merely because it happened in ChatGPT.
 
 This repository is public. Anyone can read, copy, and retain its contents and commit history. Store only information approved for public continuity. Never commit passwords, API keys, tokens, recovery codes, or private health information.
 
@@ -33,6 +30,7 @@ Do not confuse a documented design with implemented behavior. Check [ROADMAP.md]
 
 | Location | Purpose |
 |---|---|
+| `START-HERE.md` | Canonical activation and operating instructions |
 | `AGENTS.md` | Instructions for AI models and coding agents |
 | `CORE/` | ERICA identity, operating principles, and security |
 | `MEMORY/` | Shared-memory structure and rules |
@@ -50,6 +48,4 @@ Do not confuse a documented design with implemented behavior. Check [ROADMAP.md]
 
 ## Development standard
 
-For project work, inspect the current files and implementation, make the requested changes, run relevant tests, verify the final diff, and commit when possible. Do not replace execution with repeated explanations or promises. Report only verified results and genuine blockers.
-
-See [ROADMAP.md](ROADMAP.md) for current status and direction.
+For project work, inspect the current files and implementation, make the requested changes, run relevant tests when an execution environment is available, verify the final changes, and commit when possible. Do not replace execution with repeated explanations or promises. Report only verified results and genuine blockers.
